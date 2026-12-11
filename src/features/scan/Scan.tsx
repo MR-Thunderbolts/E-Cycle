@@ -4,6 +4,7 @@ import { Badge, Button, Counter, Enter, Icon, IconButton, LoadingSteps, SuccessI
 import { CLEAN_POINTS, MATERIAL_CATEGORIES } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
 import { fmtNumber } from '@/utils/format';
+import { registrarEntrega } from '@/lib/backend';
 
 type Stage = 'camera' | 'scanning' | 'declare' | 'validating' | 'done';
 type Cam = 'idle' | 'on' | 'denied' | 'unsupported';
@@ -113,7 +114,11 @@ const Scan: React.FC = () => {
 
     const scan = () => setStage('scanning');
 
-    const confirm = () => setStage('validating');
+    const confirm = () => {
+        // Con backend, la entrega queda registrada (declarado + entregado en el punto) mientras corre la validación.
+        void registrarEntrega(point.id, qty);
+        setStage('validating');
+    };
 
     const finish = () => {
         const detail = accepted
