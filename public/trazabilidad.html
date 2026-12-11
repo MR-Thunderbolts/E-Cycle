@@ -8,38 +8,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block" rel="stylesheet">
 <style>
-/* Consola de trazabilidad v2 · prueba para el jurado.
-   Fuera de la app: no cambia los flujos aprobados. Liquid Pixel: construcción «Celdas», módulo = ancho/64,
-   espacio 12 %, radio 20 %, 6 niveles + píxel suelto; las celdas se encienden con rampa, nunca aparecen. */
+/* Consola de trazabilidad v3 · demo para la defensa.
+   Dos vistas: ?vivo = pantalla del presentador (sigue en vivo lo que el jurado entrega);
+   sin parámetro = celular del jurado (entrega y sigue su aparato).
+   Fuera de la app: no cambia los flujos aprobados. Liquid Pixel «Celdas»: espacio 12 %, radio 20 %,
+   6 niveles + píxel suelto; las celdas se encienden con rampa, nunca aparecen. */
 :root{--bg:#121212;--sf:#1a1d1c;--sf2:#1e2422;--ln:#2c3331;--ink:#E2E2E2;--mut:#a0a0a0;--ac:#1DE9B6;--dp:#004D40;--aq:#A6F8F2;--sim:#FFC107;--err:#ff7a6e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 .ms{font-family:"Material Symbols Rounded";font-weight:500;font-size:28px;line-height:1;font-variation-settings:"FILL" 1;display:inline-block;width:1em;overflow:hidden}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px max(4vw,16px) 0}
 .logo{height:28px;width:auto;color:#F5F4EB}
-.hbtns{display:flex;gap:8px}
+.live{display:none;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--ac)}
+.live i{width:10px;height:10px;border-radius:2px;background:var(--ac);animation:br 1.6s ease-in-out infinite}
+@keyframes br{50%{opacity:.35}}
+body.vivo .live{display:inline-flex}
 button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--ac);color:#121212;transition:transform .15s,opacity .2s}
 button:active{transform:scale(.97)}
 button.gh{background:transparent;color:var(--ink);border:1px solid var(--ln)}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-h1{font-size:clamp(30px,4.6vw,52px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
-.lead{color:var(--mut);max-width:62ch;margin:10px 0 0}
-.top{padding:22px max(4vw,16px) 0}
+h1{font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.lead{color:var(--mut);max-width:64ch;margin:10px 0 0}
+.top{padding:20px max(4vw,16px) 0}
+.wrap{display:flex;flex-direction:column}
 /* Escenario Liquid Pixel */
-.stage{position:relative;margin:18px 0 0;height:clamp(300px,34vw,420px)}
-@media(max-width:640px){.stage{height:540px}}
+.show{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;padding:0 max(4vw,16px) 0 0}
+body.vivo .show{grid-template-columns:minmax(0,1fr) 250px;align-items:center}
+.stage{position:relative;margin:14px 0 0;height:420px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lab{position:absolute;transform:translate(-50%,0);text-align:center;width:max(96px,11vw);pointer-events:none;transition:opacity .4s}
-.lab b{display:block;font-size:14px;line-height:1.2}
-.lab small{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
-.lab.p b{color:var(--mut)}.lab.p small{color:var(--mut);background:#1e2422}
+.lab{position:absolute;transform:translate(-50%,0);text-align:center;width:max(104px,11vw);pointer-events:none;transition:opacity .4s}
+.lab b{display:block;font-size:14px;line-height:1.2;transition:color .4s}
+.lab small{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;transition:background .4s,color .4s}
+.lab.p b{color:#6f7774}.lab.p small{color:#6f7774;background:#1a1f1d}
 .lab.r small{color:var(--ac);background:#0d3a31}.lab.s small{color:var(--sim);background:#3a3220}
 .lab.cur b{color:#fff}
-@media(max-width:640px){.lab{transform:translate(0,-50%);text-align:left;width:auto;max-width:40vw}.lab.lft{transform:translate(-100%,-50%);text-align:right}}
+.lab.up{transform:translate(-50%,-100%)}.lab.up small{margin:0 0 4px}.lab.up{display:flex;flex-direction:column-reverse;align-items:center}
+.lab.nr{transform:translate(0,-50%);text-align:left;width:auto;max-width:44vw}.lab.nl{transform:translate(-100%,-50%);text-align:right;width:auto;max-width:44vw}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 0 0 max(4vw,16px);color:var(--mut);font-size:13px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key em{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}
+.key em i{width:6px;height:6px;border-radius:1.5px;background:#19B99A}
+.key em.s i{background:#0c8b6f}.key em.s i:nth-child(2){background:transparent}.key em.p i{background:#004D40}
+.join{display:none;background:#F5F4EB;color:#121212;border-radius:22px;padding:16px;text-align:center;margin-top:14px}
+body.vivo .join{display:block}
+.join #qrImg{width:100%;aspect-ratio:1}.join svg{width:100%;height:100%;display:block}
+.join b{display:block;font-size:17px;line-height:1.25;margin-top:8px}.join span{font-size:13px;color:#4a514f}
 /* Panel */
-.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:8px max(4vw,16px) 28px}
-@media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;padding:18px max(4vw,16px) 28px}
+body.vivo .panel{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:1100px){body.vivo .panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:860px){.panel,body.vivo .panel{grid-template-columns:minmax(0,1fr)}body.vivo .show{grid-template-columns:minmax(0,1fr)}body.vivo .join{max-width:260px;margin:14px 0 0 max(4vw,16px)}}
+@media(max-width:640px){body:not(.vivo) .panel{display:contents}body:not(.vivo) #flow{order:-1;margin:16px max(4vw,16px) 0}body:not(.vivo) #info{margin:0 max(4vw,16px) 28px}}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:20px}
 .k{color:var(--mut);font-size:14px;font-weight:700;margin:0 0 10px}
 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#121212;font-size:13px;font-weight:800;margin-right:8px}
@@ -58,29 +78,43 @@ h1{font-size:clamp(30px,4.6vw,52px);line-height:1.05;margin:0;font-weight:800;te
 .msg.e{color:var(--err)}.msg.o{color:var(--ac)}
 .shake{animation:sh .42s}
 @keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
-.code{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:.02em;color:#fff;line-height:1}
+.who{display:flex;align-items:center;gap:10px;font-weight:700}
+.av{display:inline-grid;grid-template-columns:repeat(3,7px);gap:2px;padding:5px;border-radius:9px;background:#0f1514;flex:none}
+.av i{width:7px;height:7px;border-radius:1.6px;background:#161e1c}
+.code{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:.02em;color:#fff;line-height:1;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .cr{background:#0d3a31;color:var(--ac)}.cs{background:#3a3220;color:var(--sim)}
 .edu{margin-top:14px;padding:14px;border-radius:16px;background:var(--dp);color:#E9FFF9}
+.edu:empty{display:none}
 .edu b{display:block;color:var(--ac);font-size:13px;margin-bottom:4px}
 .now{margin-top:14px;padding:14px;border-radius:16px;background:var(--sf2)}
 .now b{font-size:18px}.now p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.hint{margin:12px 0 0;color:var(--mut);font-size:14px}
+/* Feed en vivo */
+#feedCard{display:none}body.vivo #feedCard{display:block}
+body.vivo #stepA,body.vivo #again,body.vivo details{display:none}
+.feedh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mut);cursor:pointer;min-height:44px}
+.tg input{accent-color:var(--ac);width:18px;height:18px}
+.feed{display:grid;gap:8px;max-height:560px;overflow:auto}
+.fi{display:grid;gap:6px;text-align:left;border-radius:16px;background:var(--sf2);border:1.5px solid var(--ln);color:var(--ink);padding:12px 14px;font-weight:600;min-height:0}
+.fi.on{border-color:var(--ac)}
+.fi.new{animation:in 1.2s ease-out}
+@keyframes in{0%{background:#0d3a31;border-color:var(--ac)}100%{background:var(--sf2)}}
+.fi .what{font-size:14px;color:var(--ink)}.fi .where{font-size:13px;color:var(--mut)}
+.pr{display:flex;gap:3px}.pr i{width:12px;height:12px;border-radius:2.4px;background:#161e1c}
+.pr i.r{background:#19B99A}.pr i.s{background:#0c8b6f}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
 th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--ln)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .empty{color:var(--mut)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
-@media(max-width:560px){.three{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:4px}
 .three div{background:var(--sf2);border-radius:14px;padding:12px}
 .three b{display:block;color:var(--ac)}.three span{font-size:14px;color:var(--mut)}
 details{margin-top:14px}summary{cursor:pointer;color:var(--mut);font-weight:700;min-height:44px;display:flex;align-items:center}
 .find{display:flex;gap:8px}.find input{flex:1;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;text-transform:uppercase}
 .recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.recent button{min-height:36px;padding:0 12px;font-size:14px}
-.qr{position:fixed;inset:0;background:rgba(10,12,12,.92);display:none;place-items:center;z-index:9}
-.qr.on{display:grid}.qr .box{background:#F5F4EB;color:#121212;border-radius:24px;padding:28px;text-align:center;max-width:90vw}
-.qr .box div{width:min(320px,70vw);aspect-ratio:1;margin:0 auto}
-.qr svg{width:100%;height:100%}
 footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+@media(prefers-reduced-motion:reduce){.shake,.fi.new,.live i{animation:none}}
 </style>
 </head>
 <body>
@@ -101,15 +135,23 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
 </clipPath>
 </defs>
 </svg>
-
-<div class="hbtns"><button class="gh" id="qrBtn" type="button"><span class="ms" style="font-size:20px;vertical-align:-4px">qr_code_2</span> Pruébalo en tu celular</button></div>
+<span class="live" aria-live="polite"><i></i>En vivo · <span id="cnt">0</span> entregas</span>
 </header>
 <div class="top">
-<h1>¿Qué pasó con mi aparato?</h1>
-<p class="lead">Entrega un aparato y síguelo en la base de datos de e-cycle. Los pasos 1 y 2 quedan registrados de verdad; del 3 al 7 los registraría un operador y aquí se <b style="color:var(--sim)">simulan</b>, porque ningún operador usa e-cycle todavía.</p>
+<h1 id="h1">¿Qué pasó con mi aparato?</h1>
+<p class="lead" id="lead">Entrega un aparato y síguelo en la base de datos de e-cycle. Los pasos 1 y 2 quedan registrados de verdad; del 3 al 7 los registraría un operador y aquí se <b style="color:var(--sim)">simulan</b>, porque ningún operador usa e-cycle todavía.</p>
 </div>
-<div class="stage" id="stage"><canvas id="cv" aria-label="Recorrido del aparato por los 7 pasos de la trazabilidad"></canvas><div id="labs"></div></div>
+<div class="wrap">
+<div class="show">
+<div><div class="stage" id="stage"><canvas id="cv" aria-label="Recorrido del aparato por los 7 pasos de la trazabilidad"></canvas><div id="labs"></div></div>
+<div class="key"><span><em><i></i><i></i><i></i></em>Registrado de verdad</span><span><em class="s"><i></i><i></i><i></i></em>Simulado: más tenue, ruta punteada (lo haría un operador)</span><span><em class="p"><i></i><i></i><i></i></em>Pendiente</span></div></div>
+<aside class="join"><div id="qrImg"></div><b>Escanea y entrega un aparato</b><span>Tu entrega aparece aquí al instante</span></aside>
+</div>
 <div class="panel">
+<section class="card" id="feedCard">
+<div class="feedh"><p class="k" style="margin:0">Entregas en vivo</p><label class="tg"><input type="checkbox" id="follow" checked>Seguir la última</label></div>
+<div class="feed" id="feed"><p class="empty">Esperando la primera entrega…</p></div>
+</section>
 <section class="card" id="flow">
 <div id="stepA">
 <p class="k"><span class="n">1</span>¿Qué vas a entregar?</p>
@@ -120,30 +162,32 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
 <div class="msg" id="msgA" role="status"></div>
 </div>
 <div id="stepB" hidden>
-<p class="k">Tu código de seguimiento</p>
+<div class="who" id="who"></div>
 <div class="code" id="code"></div>
 <div class="edu" id="edu"></div>
 <div class="now" id="now"></div>
 <div class="row"><button id="adv" type="button">Siguiente paso del operador</button><button id="play" class="gh" type="button">Recorrer hasta el final</button><button id="again" class="gh" type="button">Entregar otro</button></div>
+<p class="hint" id="hint"></p>
 <div class="msg" id="msgB" role="status"></div>
 </div>
+<p class="empty" id="wait" hidden>Elige una entrega de la lista o espera a que alguien entregue.</p>
 <details><summary>Buscar otro código</summary>
 <form class="find" id="find"><input id="q" placeholder="EC-XXXXXX" autocomplete="off" aria-label="Código de seguimiento"><button>Ver</button></form>
 <div class="recent" id="recent"></div></details>
 </section>
-<section class="card">
+<section class="card" id="info">
 <p class="k">Lo que hace cada parte</p>
 <div class="three">
 <div><b>Clasificar</b><span>El punto solo acepta lo que puede recibir. Prueba entregar un notebook en el Cesfam.</span></div>
-<div><b>Trazar</b><span>Cada paso escribe un evento que no se edita ni se borra. De ahí sale tu historia y el reporte.</span></div>
+<div><b>Trazar</b><span>Cada paso escribe un evento que no se edita ni se borra. De ahí sale la historia del aparato y el reporte.</span></div>
 <div><b>Educar</b><span>Al entregar, te contamos a dónde va el material y por qué importa.</span></div>
 </div>
 <p class="k" style="margin-top:18px">Reporte para el sistema de gestión (proyección)</p>
 <div id="rep" class="empty">Cargando…</div>
 </section>
 </div>
-<div class="qr" id="qr" role="dialog" aria-modal="true" aria-label="Código QR"><div class="box"><div id="qrImg"></div><p style="margin:14px 0 4px;font-weight:700">Escanea y entrega tu propio aparato</p><button type="button" id="qrClose" style="margin-top:10px">Cerrar</button></div></div>
-<footer>Backend de prueba e-cycle-mvp (Supabase). Puntos reales del prototipo; valorizador y comercios de ejemplo; el reporte suma kilos de pasos simulados.</footer>
+</div>
+<footer>Backend de prueba e-cycle-mvp (Supabase). Puntos reales del prototipo; valorizador y comercios de ejemplo; el reporte suma kilos de pasos simulados. Las personas se muestran con un alias anónimo del dispositivo.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -152,64 +196,108 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rpc=async(fn,a={})=>{const r=await fetch(`${URL_}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);return j};
 const fmt=t=>t?new Date(t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const ago=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<60?`hace ${Math.round(s)} s`:s<3600?`hace ${Math.round(s/60)} min`:fmt(t)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VIVO=new URLSearchParams(location.search).has('vivo');
+if(VIVO){document.body.classList.add('vivo');$('#h1').textContent='¿Qué pasó con mi aparato?';$('#lead').innerHTML='Escanea el código, entrega un aparato desde tu celular y míralo recorrer la base de datos. Pasos 1 y 2: registrados de verdad. Del 3 al 7: <b style="color:var(--sim)">simulados</b>, porque ningún operador usa e-cycle todavía.'}
 
 /* ---------- datos de la demo ---------- */
 const CATS=[['celulares','Celular','smartphone'],['baterias','Batería','battery_full'],['laptops','Notebook','laptop_mac'],['cables','Cable','electrical_services']];
 const PTS=[['4','Dir. de Medio Ambiente La Florida',['celulares','baterias','cables']],['3','Dir. de Tránsito La Florida',['celulares','laptops']],['1','Cesfam Los Castaños',['baterias','cables']],['2','DUOC UC Plaza Vespucio',['celulares','baterias','laptops','cables']]];
 const NAMES=['Declarado','Entregado en el punto','Retirado','Recibido y pesado','En lote','Valorizador','Reporte REP'];
-const ACT={ciudadano:'Tú',conductor:'Conductor del operador',gestion:'Gestión del operador',valorizador:'Valorizador',sistema:'Sistema'};
-const qty={};let point=null,trace=null,busy=false;
+const ACT={ciudadano:'La persona',conductor:'Conductor del operador',gestion:'Gestión del operador',valorizador:'Valorizador',sistema:'Sistema'};
+const qty={};let point=null,trace=null,busy=false,persona='';
 const dev=()=>{let id=null;try{id=JSON.parse(localStorage.getItem('ec-dispositivo'))}catch{}if(!id){id=crypto.randomUUID();try{localStorage.setItem('ec-dispositivo',JSON.stringify(id))}catch{}}return id};
 
 /* ---------- Liquid Pixel ----------
-   Clave: lo registrado es sólido; lo simulado es punteado (ruta) y anillo (estación). */
+   Cada paso tiene su forma (7×7 celdas). Registrado = sólido y brillante; simulado = forma más tenue y ruta punteada; pendiente = apagado.
+   El aparato es una gota que viaja por la ruta y, al llegar, el líquido llena la forma desde abajo. */
+const ICONS={
+ declarado:['.#####.','.#...#.','.#...#.','.#...#.','.#...#.','.##.##.','.#####.'],
+ punto:['..###..','.#####.','.##.##.','.#####.','..###..','...#...','...#...'],
+ retiro:['...#...','..###..','.#####.','#######','.##.##.','.##.##.','.##.##.'],
+ retirado:['.......','####...','####.#.','####.##','#######','.#...#.','.......'],
+ recibido:['..###..','..###..','..###..','.......','#######','.#...#.','.#####.'],
+ lote:['..###..','..###..','.......','###.###','###.###','.......','#######'],
+ valorizador:['#......','#..#..#','#.##.##','#######','#######','#.#.#.#','#######'],
+ reporte:['.....#.','.....#.','...#.#.','...#.#.','.#.#.#.','.#.#.#.','#######']};
 const C=['#161e1c','#093029','#004D40','#0c8b6f','#19B99A','#1DE9B6'],AQ='#A6F8F2';
 const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),PAL=[...C,AQ].map(hex),CC={};
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mix=l=>{l=cl(l,0,6);const lo=Math.min(5,Math.floor(l)),t=Math.round((l-lo)*12)/12,k=lo*13+t*12;if(CC[k])return CC[k];const a=PAL[lo],b=PAL[lo+1];return CC[k]=`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
-const SIMC=hex('#FFC107');
-const cv=$('#cv'),stage=$('#stage');let W=0,H=0,cols=64,rows=20,cell=10,D=new Float32Array(0),S=new Float32Array(0),stations=[],T=0;
-const blob={i:0,from:0,to:0,t:1,x:0,y:0,trail:[],on:false,bounce:0};
-let done=0,simFrom=2;  // pasos hechos; desde qué índice son simulados
-function layout(){const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.getContext('2d').setTransform(d,0,0,d,0,0);
- const narrow=W<640;cols=narrow?28:64;cell=W/cols;rows=Math.ceil(H/cell);D=new Float32Array(cols*rows);S=new Float32Array(cols*rows);
- stations=NAMES.map((_,i)=>narrow?{x:Math.round(cols*(i%2?.66:.34)),y:Math.round(rows*(.08+.84*i/6))}:{x:Math.round(cols*(.07+.86*i/6)),y:Math.round(rows*(.42+.16*Math.sin(i*1.15)))});
- placeLabels();const s=stations[blob.to];blob.x=s.x;blob.y=s.y}
-function placeLabels(){const narrow=W<640;$('#labs').innerHTML=stations.map((s,i)=>{const px=(s.x+.5)*cell,py=(s.y+.5)*cell;const pos=narrow?(i%2?`left:${px-3.2*cell}px;top:${py}px`:`left:${px+3.2*cell}px;top:${py}px`):`left:${px}px;top:${py+3.4*cell}px`;return `<div class="lab p${narrow&&i%2?' lft':''}" id="lab${i}" style="${pos}"><b>${i+1}. ${NAMES[i]}</b><small>Pendiente</small></div>`}).join('');paintLabels()}
-function paintLabels(){if(!trace){NAMES.forEach((n,i)=>{const e=$('#lab'+i);if(!e)return;e.className=e.className.replace(/\b(p|r|s|cur)\b/g,'').trim()+' p';e.querySelector('small').textContent='Pendiente';e.querySelector('b').textContent=`${i+1}. ${n}`});return}
- trace.pasos.forEach((p,i)=>{const e=$('#lab'+i);if(!e)return;const k=p.hecho?(p.simulado?'s':'r'):'p';e.className=e.className.replace(/\b(p|r|s|cur)\b/g,'').trim()+' '+k+(i===done-1?' cur':'');e.querySelector('b').textContent=`${i+1}. ${i===1?(trace.canal==='punto'?'Entregado en el punto':'Retiro solicitado'):NAMES[i]}`;e.querySelector('small').textContent=p.hecho?(p.simulado?'Simulado':'Registrado'):'Pendiente'})}
-// distancia de punto a segmento, en celdas
-function dseg(px,py,a,b){const vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1;let t=((px-a.x)*vx+(py-a.y)*vy)/L;t=cl(t,0,1);const dx=px-a.x-vx*t,dy=py-a.y-vy*t;return Math.hypot(dx,dy)}
+const cv=$('#cv'),stage=$('#stage');
+let W=0,H=0,cols=64,rows=20,cell=10,narrow=false,D=new Float32Array(0),stations=[],T=0;
+let ICO=new Int8Array(0),IRY=new Int8Array(0),PTH=new Int8Array(0),PIX=new Int16Array(0),BOX=new Uint8Array(0);
+const fill=new Float32Array(7);
+const blob={from:0,to:0,t:1,dur:1.2,x:0,y:0,sx:0,sy:0,trail:[],on:false,bounce:0};
+let done=0,simFrom=2,canal='punto';
+const iconsFor=c=>[ICONS.declarado,c==='retiro'?ICONS.retiro:ICONS.punto,ICONS.retirado,ICONS.recibido,ICONS.lote,ICONS.valorizador,ICONS.reporte];
+function layout(){const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;narrow=W<640;cols=narrow?28:64;cell=W/cols;
+ const want=Math.round((narrow?7*9+1:25)*cell);if(Math.abs(stage.clientHeight-want)>1)stage.style.height=want+'px';H=want;rows=Math.ceil(H/cell);
+ cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.getContext('2d').setTransform(d,0,0,d,0,0);D=new Float32Array(cols*rows);
+ stations=NAMES.map((_,i)=>narrow?{x:i%2?19:8,y:4+9*i}:{x:Math.round(cols*(.07+.86*i/6)),y:i%2?16:8});
+ build();placeLabels();const s=stations[blob.to];blob.x=s.x;blob.y=s.y}
+function build(){const n=cols*rows;ICO=new Int8Array(n);IRY=new Int8Array(n);PTH=new Int8Array(n);PIX=new Int16Array(n);BOX=new Uint8Array(n);const ic=iconsFor(canal);
+ stations.forEach((s,i)=>{for(let ry=0;ry<7;ry++)for(let rx=0;rx<7;rx++){const c=s.x-3+rx,r=s.y-3+ry;if(c<0||r<0||c>=cols||r>=rows)continue;const k=r*cols+c;BOX[k]=1;if(ic[i][ry][rx]==='#'){ICO[k]=i+1;IRY[k]=ry}}});
+ // ruta: una sola celda de ancho, sin pisar las formas
+ for(let i=0;i<6;i++){const a=stations[i],b=stations[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);let idx=0,lastK=-1;for(let t=0;t<=1;t+=.2/L){const c=Math.round(a.x+(b.x-a.x)*t),r=Math.round(a.y+(b.y-a.y)*t),k=r*cols+c;if(k===lastK||BOX[k])continue;lastK=k;PTH[k]=i+1;PIX[k]=idx++}}}
+function placeLabels(){$('#labs').innerHTML=stations.map((s,i)=>{const px=(s.x+.5)*cell,py=(s.y+.5)*cell;let pos,cls='';if(narrow){if(i%2){pos=`left:${px-4.6*cell}px;top:${py}px`;cls=' nl'}else{pos=`left:${px+4.6*cell}px;top:${py}px`;cls=' nr'}}else if(i%2)pos=`left:${px}px;top:${py+4.1*cell}px`;else{pos=`left:${px}px;top:${py-4.1*cell}px`;cls=' up'};return `<div class="lab p${cls}" id="lab${i}" style="${pos}"><b></b><small>Pendiente</small></div>`}).join('');paintLabels()}
+function paintLabels(){NAMES.forEach((n,i)=>{const e=$('#lab'+i);if(!e)return;const p=trace&&trace.pasos[i];const hecho=i<done;const k=hecho?(i>=simFrom?'s':'r'):'p';
+ e.className=e.className.replace(/\b(p|r|s|cur)\b/g,'').replace(/\s+/g,' ').trim()+' '+k+(i===done-1?' cur':'');
+ e.querySelector('b').textContent=`${i+1}. ${i===1&&canal==='retiro'?'Retiro solicitado':n}`;e.querySelector('small').textContent=hecho?(i>=simFrom?'Simulado':'Registrado'):'Pendiente'})}
 const ez=a=>a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2;
 function step(dt){T+=dt;
- // mover el aparato por la ruta: de estación en estación
- if(blob.t<1){blob.t=Math.min(1,blob.t+dt/1.5);const a=stations[blob.from],b=stations[blob.to],e=ez(blob.t);blob.x=a.x+(b.x-a.x)*e;blob.y=a.y+(b.y-a.y)*e+Math.sin(e*Math.PI)*-1.2}
- blob.trail.push([blob.x,blob.y,T]);while(blob.trail.length&&T-blob.trail[0][2]>.9)blob.trail.shift();
+ if(blob.on&&blob.t<1){blob.t=Math.min(1,blob.t+dt/blob.dur);const a=blob.sx,b=stations[blob.to],e=ez(blob.t);blob.x=a+(b.x-a)*e;blob.y=blob.sy+(b.y-blob.sy)*e+Math.sin(e*Math.PI)*-1;if(blob.t>=1)blob.on=false}
+ if(blob.on)blob.trail.push([blob.x,blob.y,T]);while(blob.trail.length&&T-blob.trail[0][2]>.45)blob.trail.shift();
  blob.bounce=Math.max(0,blob.bounce-dt*1.6);
- const tgt=(c,r)=>{let l=0,s=0;
-  // fondo en reposo: tres gotas que flotan lento y cambian de profundidad
-  for(let k=0;k<3;k++){const gx=cols*(.5+.42*Math.sin(T*.05+k*2.1)),gy=rows*(.5+.38*Math.cos(T*.043+k*1.7)),rr=(W<640?2.5:3.4)+.8*Math.sin(T*.2+k),d=Math.hypot(c-gx,r-gy);if(d<rr)l=Math.max(l,1+(1-d/rr)*(.35+.25*Math.sin(T*.3+k)))}
-  // ruta: tramos hechos (reales = sólido, simulados = punteado y ámbar)
-  for(let i=0;i<6;i++){const d=dseg(c,r,stations[i],stations[i+1]);if(d<.75){const fin=i+1<done;if(fin){const simd=i+1>=simFrom;if(!simd)l=Math.max(l,3.2);else if((c+r)%2===0){l=Math.max(l,3);s=Math.max(s,1)}}else if((c+r)%3===0)l=Math.max(l,1.3)}}
-  // estaciones: racimos que respiran
-  stations.forEach((p,i)=>{const br=.25*Math.sin(T*2+i),R=1.6+br+(i===done-1?.5:0),d=Math.hypot(c-p.x,r-p.y);if(d<R){const isS=i<done&&i>=simFrom;const v=i<done?(i===done-1?4.6:4):2.2;if(isS&&d<R*.5&&i!==done-1)return;l=Math.max(l,v*(1-.25*d/R))}});
-  // aparato + estela
-  if(blob.on){for(const [x,y,t] of blob.trail){const a=1-(T-t)/.9,d=Math.hypot(c-x,r-y);if(d<1.3*a)l=Math.max(l,2+2.5*a)}
-   const sx=blob.x+Math.sin(T*40)*blob.bounce*1.5,d=Math.hypot(c-sx,r-blob.y),R=2.1+.2*Math.sin(T*3);if(d<R)l=Math.max(l,5+(d<R*.45?1:0)*(1-blob.bounce))}
-  return [l,s]};
+ for(let i=0;i<7;i++)fill[i]=i<done?Math.min(1,fill[i]+dt/.9):Math.max(0,fill[i]-dt/.5);
  const k=RM?1:1-Math.exp(-dt/.18);
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c,[l,s]=tgt(c,r);D[i]+=(l-D[i])*k;S[i]+=(s-S[i])*k}}
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;let l=0;
+  const si=ICO[i];
+  if(si){const s=si-1,ry=IRY[i],sim=s>=simFrom,cur=s===done-1;
+   const lit=fill[s]*1.15>(6-ry)/7;  // el líquido sube desde abajo
+   l=1.45;if(lit){const v=(cur?5:4.2)+(cur?.35*Math.sin(T*2.2+ry*.5):0);l=sim&&!cur?3.1:v}
+   if(blob.bounce>0&&s===0)l+=blob.bounce*1.5*((c+r)%2)}
+  else if(PTH[i]){const g=PTH[i]-1,ix=PIX[i];
+   if(g+2<=done){l=g+1>=simFrom?(ix%2?0:2.1):2.1}else l=ix%3?0:.9}
+  else if(!BOX[i]){// fondo: tres gotas que flotan lento, muy tenues
+   for(let q=0;q<3;q++){const gx=cols*(.5+.44*Math.sin(T*.05+q*2.1)),gy=rows*(.5+.4*Math.cos(T*.043+q*1.7)),rr=(narrow?2.4:3.2)+.7*Math.sin(T*.2+q),d=Math.hypot(c-gx,r-gy);if(d<rr)l=Math.max(l,.7+(1-d/rr)*.4)}}
+  if(blob.on){for(const [x,y,t] of blob.trail){const a=1-(T-t)/.45,d=Math.hypot(c-x,r-y);if(d<.9*a)l=Math.max(l,1+1.4*a)}
+   const d=Math.hypot(c-blob.x,r-blob.y);if(d<1.35)l=Math.max(l,d<.7?5.6:5)}
+  D[i]+=(l-D[i])*k}}
 function draw(){const x=cv.getContext('2d');x.fillStyle='#121212';x.fillRect(0,0,W,H);
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c,l=D[i],g=.7+.3*Math.min(5,l)/5,sz=cell*.88*g,px=c*cell+(cell-sz)/2,py=r*cell+(cell-sz)/2;
-  let col=mix(l);if(S[i]>.02&&l>1){const m=0,a=col.match(/\d+/g).map(Number);col=`rgb(${a.map((v,k)=>Math.round(v+(SIMC[k]-v)*m)).join(',')})`}
-  x.fillStyle=col;x.beginPath();x.roundRect(px,py,sz,sz,sz*.2);x.fill()}}
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const l=D[r*cols+c],g=.7+.3*Math.min(5,l)/5,sz=cell*.88*g,px=c*cell+(cell-sz)/2,py=r*cell+(cell-sz)/2;
+  x.fillStyle=mix(l);x.beginPath();x.roundRect(px,py,sz,sz,sz*.2);x.fill()}}
 let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)}
-new ResizeObserver(()=>{layout()}).observe(stage);layout();for(let i=0;i<60;i++)step(1/30);requestAnimationFrame(loop);
-function moveTo(i){blob.on=true;if(i===blob.to&&blob.t>=1)return;blob.from=blob.to;blob.to=i;blob.t=RM?1:0}
+new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-W)>1)layout()}).observe(stage);layout();for(let i=0;i<60;i++)step(1/30);requestAnimationFrame(loop);
+function moveTo(i,dur){const b=stations[i];if(i===0){blob.sx=b.x;blob.sy=Math.max(0,b.y-(narrow?4:6))}else{const a=stations[i-1];blob.sx=a.x;blob.sy=a.y}blob.to=i;blob.dur=dur;blob.t=RM?1:0;blob.on=!RM;blob.trail=[]}
 
-/* ---------- flujo del jurado ---------- */
+/* ---------- recorrido ---------- */
+let gen=0,walking=false;
+function reset(){gen++;walking=false;done=0;blob.on=false;paintLabels()}
+async function walk(to,ms=1300){const g=gen;walking=true;
+ for(let i=done;i<to;i++){if(g!==gen)return;moveTo(i,ms/1000*.85);await sleep(RM?30:ms);if(g!==gen)return;done=i+1;paintLabels();showNow();await sleep(RM?0:220)}
+ if(g===gen)walking=false}
+function setCanal(c){if(c!==canal){canal=c;build();paintLabels()}}
+function showNow(){if(!trace)return;$('#code').textContent=trace.codigo;
+ if(!done){$('#now').innerHTML='<b>Llegando a la base de datos…</b>';return}
+ const i=done-1,p=trace.pasos[i],d=p.detalle||{};const bits=[];if(d.punto)bits.push(d.punto);if(d.kg_real)bits.push(`${d.kg_real} kg en báscula (se declararon ${d.kg_declarado} kg)`);if(d.lote)bits.push(`Lote ${d.lote}`);if(d.valorizador)bits.push(d.valorizador);if(d.nota)bits.push(d.nota);if(d.periodo)bits.push(`Periodo ${d.periodo}`);
+ $('#now').innerHTML=`<span class="chip ${p.simulado?'cs':'cr'}">${p.simulado?'Simulado':'Registrado'}</span> <b>${i+1}. ${esc(p.paso)}</b><p>${esc(ACT[p.actor]||p.actor)} · ${esc(fmt(p.cuando))}${bits.length?' · '+esc(bits.join(' · ')):''}</p>`;
+ const end=done>=trace.pasos.length;$('#adv').disabled=end||busy;$('#play').disabled=end||busy;$('#adv').textContent=end?'Recorrido completo':'Siguiente paso del operador'}
+const avatar=p=>{const v=parseInt(p||'0',16)||0,lv=[3,4,5][v%3];let h='';for(let r=0;r<3;r++)for(let c=0;c<3;c++){const b=(v>>(r*2+Math.min(c,2-c)))&1;h+=`<i style="${b?`background:${C[lv]}`:''}"></i>`}return `<span class="av" aria-hidden="true">${h}</span>`};
+function showWho(){$('#who').innerHTML=persona?`${avatar(persona)}<span>Persona ${esc(persona)}</span>`:''}
+async function open(c,{fresh=false,ms=1300}={}){const t=await rpc('trazar',{p_codigo:c});if(!t||!t.codigo){$('#msgB').textContent='No encontramos ese código.';return}
+ reset();trace=t;setCanal(t.canal);simFrom=2;$('#stepA').hidden=true;$('#stepB').hidden=false;$('#wait').hidden=true;$('#msgB').textContent='';
+ if(!fresh)$('#edu').innerHTML=`<b>A dónde va</b>${esc((t.items||[]).map(i=>`${i.cantidad} × ${i.categoria}: ${i.destino}`).join(' · '))}`;
+ showWho();showNow();const n=t.pasos.filter(p=>p.hecho).length;await walk(n,ms)}
+async function advance(){if(!trace)return;busy=true;showNow();try{const r=await rpc('demo_avanzar',{p_codigo:trace.codigo});const t=r.traza||r;if(t&&t.pasos)trace=t;else trace=await rpc('trazar',{p_codigo:trace.codigo});await walk(trace.pasos.filter(p=>p.hecho).length);rep()}catch(e){$('#msgB').textContent=e.message}busy=false;showNow()}
+$('#adv').addEventListener('click',advance);
+$('#play').addEventListener('click',async()=>{const c=trace&&trace.codigo;while(trace&&trace.codigo===c&&done<trace.pasos.length){await advance()}});
+// si otro (la pantalla o el celular) avanzó este código, seguirlo
+async function sync(){if(!trace||busy||walking||document.hidden)return;try{const t=await rpc('trazar',{p_codigo:trace.codigo});const n=t.pasos.filter(p=>p.hecho).length;if(t.codigo===trace.codigo&&n>done){trace=t;await walk(n);rep()}}catch{}}
+
+/* ---------- celular del jurado ---------- */
 function renderPick(){$('#cats').innerHTML=CATS.map(([id,l,ic])=>`<button type="button" class="cat${qty[id]?' on':''}" data-c="${id}" aria-label="Agregar ${l}"><span class="ms">${ic}</span>${l}${qty[id]?`<span class="q">×${qty[id]}</span>`:''}</button>`).join('');
  $('#pts').innerHTML=PTS.map(([id,n,acc])=>`<button type="button" class="pt${point===id?' on':''}" data-p="${id}"><span>${esc(n)}</span><span class="acc" aria-label="Recibe ${acc.length} categorías">${CATS.map(c=>`<span class="ms${acc.includes(c[0])?' ok':''}" title="${c[1]}">${acc.includes(c[0])?c[2]:''}</span>`).join('')}</span></button>`).join('');
  const n=Object.values(qty).reduce((a,b)=>a+b,0);$('#sum').textContent=n?`${n} aparato${n>1?'s':''}`+(point?'':' · elige un punto'):'Toca para sumar';$('#decl').disabled=!n||!point||busy}
@@ -219,29 +307,35 @@ $('#decl').addEventListener('click',async()=>{busy=true;renderPick();const m=$('
  try{const items=Object.entries(qty).filter(([,v])=>v>0).map(([categoria,cantidad])=>({categoria,cantidad}));
   const r=await rpc('registrar_entrega',{p_dispositivo:dev(),p_qr:point,p_items:items});m.textContent='';
   $('#edu').innerHTML=`<b>A dónde va</b>${esc(r.destino)}<br><span style="opacity:.85">${esc(r.dato_educativo)}</span>`;
-  await open(r.codigo,true)}
- catch(err){m.className='msg e';const t=String(err.message);m.textContent=/no se recibe/.test(t)?`Clasificación: ${t}. Elige otro punto.`:t;$('#flow').classList.remove('shake');void $('#flow').offsetWidth;$('#flow').classList.add('shake');blob.on=true;blob.bounce=1;moveTo(0)}
+  persona='';try{const l=await rpc('ultimas_declaraciones');const me=l.find(x=>x.codigo===r.codigo);if(me)persona=me.persona}catch{}
+  $('#hint').textContent=persona?`En la pantalla apareces como Persona ${persona}. Si el presentador avanza tu aparato, aquí también se mueve.`:'';
+  busy=false;if(narrow)$('#flow').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});await open(r.codigo,{fresh:true})}
+ catch(err){m.className='msg e';const t=String(err.message);m.textContent=/no se recibe/.test(t)?`Clasificación: ${t}. Elige otro punto.`:t;$('#flow').classList.remove('shake');void $('#flow').offsetWidth;$('#flow').classList.add('shake');blob.bounce=1}
  busy=false;renderPick();showNow()});
-function showNow(){if(!trace)return;const i=Math.max(0,done-1),p=trace.pasos[i],d=p.detalle||{};const bits=[];if(d.punto)bits.push(d.punto);if(d.kg_real)bits.push(`${d.kg_real} kg en báscula (declaraste ${d.kg_declarado} kg)`);if(d.lote)bits.push(`Lote ${d.lote}`);if(d.valorizador)bits.push(d.valorizador);if(d.nota)bits.push(d.nota);if(d.periodo)bits.push(`Periodo ${d.periodo}`);
- $('#now').innerHTML=`<span class="chip ${p.simulado?'cs':'cr'}">${p.simulado?'Simulado':'Registrado'}</span> <b>${i+1}. ${esc(p.paso)}</b><p>${esc(ACT[p.actor]||p.actor)} · ${esc(fmt(p.cuando))}${bits.length?' · '+esc(bits.join(' · ')):''}</p>`;
- const end=done>=trace.pasos.length;$('#adv').disabled=end||busy;$('#play').disabled=end||busy;$('#adv').textContent=end?'Recorrido completo':'Siguiente paso del operador'}
-async function walk(to){for(let i=done;i<to;i++){done=i+1;paintLabels();moveTo(i);showNow();await sleep(RM?50:1500)}}
-async function open(c,fresh){const t=await rpc('trazar',{p_codigo:c});if(!t||!t.codigo){$('#msgB').textContent='No encontramos ese código.';return}
- trace=t;$('#stepA').hidden=true;$('#stepB').hidden=false;$('#code').textContent=t.codigo;if(!fresh)$('#edu').innerHTML=`<b>A dónde va</b>${esc((t.items||[]).map(i=>`${i.cantidad} × ${i.categoria}: ${i.destino}`).join(' · '))}`;
- simFrom=2;const n=t.pasos.filter(p=>p.hecho).length;blob.to=0;blob.from=0;blob.t=1;blob.on=true;const s=stations[0];blob.x=s.x;blob.y=s.y;done=0;await walk(n);list();rep()}
-async function advance(){busy=true;showNow();try{const r=await rpc('demo_avanzar',{p_codigo:trace.codigo});trace=r.traza||r;const n=trace.pasos.filter(p=>p.hecho).length;await walk(n);rep()}catch(e){$('#msgB').textContent=e.message}busy=false;showNow()}
-$('#adv').addEventListener('click',advance);
-$('#play').addEventListener('click',async()=>{while(trace&&done<trace.pasos.length){await advance()}});
-$('#again').addEventListener('click',()=>{trace=null;done=0;blob.on=false;for(const k in qty)delete qty[k];point=null;$('#stepB').hidden=true;$('#stepA').hidden=false;$('#msgB').textContent='';paintLabels();renderPick()});
-$('#find').addEventListener('submit',e=>{e.preventDefault();const c=$('#q').value.trim().toUpperCase();if(c)open(c).catch(err=>$('#msgB').textContent=err.message)});
-$('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)open(b.dataset.c)});
+$('#again').addEventListener('click',()=>{reset();trace=null;persona='';for(const k in qty)delete qty[k];point=null;$('#stepB').hidden=true;$('#stepA').hidden=false;$('#msgB').textContent='';$('#hint').textContent='';renderPick()});
+$('#find').addEventListener('submit',e=>{e.preventDefault();const c=$('#q').value.trim().toUpperCase();if(c){persona='';open(c).catch(err=>$('#msgB').textContent=err.message)}});
+$('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){persona='';open(b.dataset.c)}});
+
+/* ---------- pantalla en vivo ---------- */
+let feed=[],seen=null;
+const prog=n=>`<span class="pr" aria-label="${n} de 7 pasos">${Array.from({length:7},(_,i)=>`<i class="${i<n?(i<2?'r':'s'):''}"></i>`).join('')}</span>`;
+function renderFeed(fresh){$('#cnt').textContent=feed.length;if(!feed.length){$('#feed').innerHTML='<p class="empty">Esperando la primera entrega…</p>';return}
+ $('#feed').innerHTML=feed.map(x=>`<button type="button" class="fi${trace&&trace.codigo===x.codigo?' on':''}${fresh.has(x.codigo)?' new':''}" data-c="${esc(x.codigo)}" data-p="${esc(x.persona)}"><span class="who">${avatar(x.persona)}<span>Persona ${esc(x.persona)}</span></span><span class="what">${esc((x.items||[]).map(i=>`${i.cantidad} × ${i.categoria}`).join(' · '))}</span><span class="where">${esc(x.codigo)} · ${esc(x.lugar||'')} · ${esc(ago(x.creado_en))}</span>${prog(x.pasos||0)}</button>`).join('')}
+async function poll(){try{const l=await rpc('ultimas_declaraciones');feed=l;const fresh=new Set();if(seen){for(const x of l)if(!seen.has(x.codigo))fresh.add(x.codigo)}
+ const first=!seen;seen=new Set(l.map(x=>x.codigo));renderFeed(fresh);
+ const newest=l[0];
+ if(newest&&(first?!trace:fresh.has(newest.codigo)&&$('#follow').checked)){persona=newest.persona;await open(newest.codigo,{ms:first?700:1300})}
+ else if(trace&&!busy&&!walking){const me=l.find(x=>x.codigo===trace.codigo);if(me&&me.pasos>done)sync()}
+ if(fresh.size)rep()}catch{}}
+$('#feed').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;persona=b.dataset.p;$('#follow').checked=false;open(b.dataset.c,{ms:650}).then(()=>renderFeed(new Set()));renderFeed(new Set())});
+
 async function list(){try{const l=await rpc('ultimas_declaraciones');$('#recent').innerHTML=l.slice(0,8).map(x=>`<button type="button" class="gh" data-c="${esc(x.codigo)}">${esc(x.codigo)}</button>`).join('')}catch{}}
 async function rep(){try{const r=await rpc('reporte');$('#rep').className=r.length?'':'empty';$('#rep').innerHTML=r.length?`<table><thead><tr><th>Mes</th><th>Categoría</th><th class="r">Kg</th><th class="r">Lotes</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.periodo)}</td><td>${esc(x.categoria)}</td><td class="r">${esc(String(x.kg_reales).replace('.',','))}</td><td class="r">${esc(x.lotes)}</td></tr>`).join('')}</tbody></table><p class="empty" style="font-size:13px;margin:8px 0 0">Todo lo de esta tabla viene de pasos simulados.</p>`:'Aún no hay kilos recibidos. Recorre una entrega hasta el paso 4.'}catch(e){$('#rep').textContent=e.message}}
-// QR para que el jurado lo pruebe en su celular
-$('#qrBtn').addEventListener('click',()=>{try{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch{$('#qrImg').textContent=location.href}$('#qr').classList.add('on');$('#qrClose').focus()});
-$('#qrClose').addEventListener('click',()=>$('#qr').classList.remove('on'));
-addEventListener('keydown',e=>{if(e.key==='Escape')$('#qr').classList.remove('on')});
-renderPick();list();rep();const h=location.hash.slice(1);if(h)open(h.toUpperCase()).catch(()=>{});
+
+renderPick();rep();
+if(VIVO){try{const q=qrcode(0,'M');q.addData(location.origin+location.pathname);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:8,margin:1,scalable:true})}catch{$('#qrImg').textContent=location.origin+location.pathname}
+ $('#wait').hidden=false;poll();setInterval(poll,2500);setInterval(()=>{if(feed.length)renderFeed(new Set())},15000)}
+else{list();setInterval(sync,3000);const h=location.hash.slice(1);if(h)open(h.toUpperCase()).catch(()=>{})}
 }
 </script>
 </body>

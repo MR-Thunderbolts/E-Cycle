@@ -38,6 +38,8 @@ Cada cosa que le pasa a un aparato o a un lote escribe una fila en `eventos`. Es
 
 **Consola de trazabilidad:** `public/trazabilidad.html` (en el preview: `/trazabilidad.html`). Busca un código, muestra los 7 pasos con lo real y lo simulado, permite simular el siguiente paso del operador y declarar una entrega de prueba. Está fuera de la app: no cambia los flujos aprobados.
 
+Dos vistas: `/trazabilidad.html?vivo` es la pantalla del presentador (QR para el jurado, lista de entregas en vivo con alias anónimo del dispositivo, sigue la última automáticamente) y `/trazabilidad.html` es el celular del jurado (entrega y ve su aparato avanzar cuando el presentador simula los pasos del operador). La migración `20261211000500_vista_en_vivo.sql` agrega a `ultimas_declaraciones()` el alias (`persona`, 4 caracteres de un hash del dispositivo), lo entregado y cuántos pasos lleva.
+
 Proyecto Supabase: `e-cycle-mvp` (São Paulo, plan gratis). Las tablas no se leen directo desde la API salvo el catálogo; todo pasa por estas funciones. Los avisos del linter «SECURITY DEFINER ejecutable por anon» son intencionales.
 
 ## Límites conocidos
