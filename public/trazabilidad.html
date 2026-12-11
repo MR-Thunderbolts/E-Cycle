@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-cycle · ¿Qué pasó con mi aparato?</title>
 <meta name="robots" content="noindex">
+<script>/* El QR del jurado ahora abre la app directo; esta dirección queda como respaldo. */if(!/[?&]vivo/.test(location.search))location.replace('/?jurado')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block" rel="stylesheet">
 <style>
@@ -47,8 +48,13 @@ body.vivo .show{grid-template-columns:minmax(0,1fr) 250px;align-items:center}
 .lab.nr{transform:translate(0,-50%);text-align:left;width:auto;max-width:44vw}.lab.nl{transform:translate(-100%,-50%);text-align:right;width:auto;max-width:44vw}
 @property --f{syntax:'<percentage>';inherits:false;initial-value:0%}
 @property --c{syntax:'<color>';inherits:false;initial-value:#2a3230}
-.ico{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:auto;overflow:visible;background:linear-gradient(to top,var(--c) var(--f),#262d2b var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;transition:--f 1.4s cubic-bezier(.4,0,.2,1),--c .6s}
-.ico.r{--c:#19B99A;--f:100%}.ico.s{--c:#0c8b6f;--f:100%}.ico.cur.r{--c:#1DE9B6}.ico.cur.s{--c:#19B99A}
+.ico{position:absolute;transform:translate(-50%,-50%) scale(1);pointer-events:none;display:grid;place-items:center;border-radius:50%;background:var(--cb);box-shadow:inset 0 0 0 2px var(--cr);transition:--cb .6s,--cr .6s,transform .6s cubic-bezier(.4,0,.2,1)}
+.ico .ms{width:auto;overflow:visible;background:linear-gradient(to top,var(--c) var(--f),#3a4441 var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;transition:--f 1.4s cubic-bezier(.4,0,.2,1),--c .6s}
+@property --cb{syntax:'<color>';inherits:false;initial-value:#191e1d}
+@property --cr{syntax:'<color>';inherits:false;initial-value:#191e1d}
+.ico.r{--cb:#14302a;--cr:#14302a}.ico.r .ms{--c:#1DE9B6;--f:100%}
+.ico.s{--cb:#11231f;--cr:#0c5a49}.ico.s .ms{--c:#19B99A;--f:100%}
+.ico.cur{transform:translate(-50%,-50%) scale(1.08);--cr:#1DE9B6}.ico.s.cur{--cr:#19B99A}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 0 0 max(4vw,16px);color:var(--mut);font-size:13px}
 .key span{display:inline-flex;align-items:center;gap:7px}
 .key em{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}
@@ -120,6 +126,31 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--mut);font-weight:700;
 .find{display:flex;gap:8px}.find input{flex:1;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;text-transform:uppercase}
 .recent{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.recent button{min-height:36px;padding:0 12px;font-size:14px}
 footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
+/* Proyección: todo en una pantalla, rastreador arriba y detalle abajo */
+body.vivo{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.vivo header{padding-top:14px}
+body.vivo .top{display:none}
+.ttl{display:none;font-weight:800;font-size:clamp(18px,1.6vw,26px);margin-right:auto;margin-left:18px}body.vivo .ttl{display:block}
+body.vivo .wrap{flex:1;min-height:0}
+body.vivo .show{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(150px,13vw,230px)}
+body.vivo .show>div:first-child{display:flex;flex-direction:column;min-height:0;height:100%}
+body.vivo .stage{flex:1;min-height:0;height:auto;margin-top:6px}
+body.vivo .join{padding:12px;margin:0;align-self:center}body.vivo .join b{font-size:15px}body.vivo .join span{display:none}
+body.vivo .panel{flex:0 0 auto;height:clamp(250px,38vh,420px);padding-top:12px;padding-bottom:16px;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.25fr)}
+body.vivo .panel>.card{overflow:auto;padding:16px}
+body.vivo .feed{max-height:none}
+body.vivo #edu,body.vivo #info>.k:first-child,body.vivo .three,body.vivo footer{display:none}
+body.vivo .code{font-size:clamp(26px,2.6vw,40px)}
+body.vivo .now{margin-top:10px;padding:12px}body.vivo .now b{font-size:16px}
+/* Ficha del operador (proyección del software de gestión) */
+.fi-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.ft{width:100%;border-collapse:collapse;font-size:14px}.ft td,.ft th{padding:6px 4px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.ft th{color:var(--mut);font-size:12px;font-weight:700;text-align:left}
+.ci{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#14302a;color:#1DE9B6;vertical-align:middle;margin-right:8px}.ci .ms{font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.fg div{background:var(--sf2);border-radius:12px;padding:8px 10px;transition:opacity .6s}
+.fg div.off{opacity:.4}.fg small{display:block;color:var(--mut);font-size:12px;font-weight:700}.fg b{font-size:14px}
+.fg em{font-style:normal;font-size:11px;font-weight:700;color:var(--sim);margin-left:6px}
 @media(prefers-reduced-motion:reduce){.shake,.fi.new,.live i{animation:none}}
 </style>
 </head>
@@ -141,7 +172,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
 </clipPath>
 </defs>
 </svg>
-<span class="live" aria-live="polite"><i></i>En vivo · <span id="cnt">0</span> entregas</span>
+<span class="ttl">¿Qué pasó con mi aparato?</span><span class="live" aria-live="polite"><i></i>En vivo · <span id="cnt">0</span> entregas</span>
 </header>
 <div class="top">
 <h1 id="h1">¿Qué pasó con mi aparato?</h1>
@@ -185,6 +216,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 28px}
 <div><b>Trazar</b><span>Cada paso escribe un evento que no se edita ni se borra. De ahí sale la historia del aparato y el reporte.</span></div>
 <div><b>Educar</b><span>Al entregar, te contamos a dónde va el material y por qué importa.</span></div>
 </div>
+<div id="ficha"></div>
 <p class="k" style="margin-top:18px">Reporte para el sistema de gestión (proyección)</p>
 <div id="rep" class="empty">Cargando…</div>
 </section>
@@ -229,18 +261,18 @@ const blob={from:0,to:0,t:1,dur:1.2,x:0,y:0,sx:0,sy:0,trail:[],on:false,bounce:0
 let done=0,simFrom=2,canal='punto';
 
 function layout(){const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;narrow=W<640;cols=narrow?28:64;cell=W/cols;
- const want=Math.round((narrow?7*9+1:25)*cell);if(Math.abs(stage.clientHeight-want)>1)stage.style.height=want+'px';H=want;rows=Math.ceil(H/cell);
+ if(VIVO&&!narrow){H=stage.clientHeight;cell=Math.min(W/64,H/25);cols=Math.ceil(W/cell)}else{const want=Math.round((narrow?7*9+1:25)*cell);if(Math.abs(stage.clientHeight-want)>1)stage.style.height=want+'px';H=want}rows=Math.ceil(H/cell);
  cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.getContext('2d').setTransform(d,0,0,d,0,0);D=new Float32Array(cols*rows);
- stations=NAMES.map((_,i)=>narrow?{x:i%2?19:8,y:4+9*i}:{x:Math.round(cols*(.07+.86*i/6)),y:i%2?16:8});
+ stations=NAMES.map((_,i)=>narrow?{x:i%2?19:8,y:4+9*i}:{x:Math.round(cols*(.07+.86*i/6)),y:Math.round(rows*(i%2?.64:.32))});
  build();placeLabels();const s=stations[blob.to];blob.x=s.x;blob.y=s.y}
 function build(){const n=cols*rows;ICO=new Int8Array(n);IRY=new Int8Array(n);PTH=new Int8Array(n);PIX=new Int16Array(n);BOX=new Uint8Array(n);
  stations.forEach((s,i)=>{for(let ry=0;ry<7;ry++)for(let rx=0;rx<7;rx++){const c=s.x-3+rx,r=s.y-3+ry;if(c<0||r<0||c>=cols||r>=rows)continue;const k=r*cols+c;BOX[k]=1}});
  // ruta: una sola celda de ancho, sin pisar las formas
  for(let i=0;i<6;i++){const a=stations[i],b=stations[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);let idx=0,lastK=-1;for(let t=0;t<=1;t+=.2/L){const c=Math.round(a.x+(b.x-a.x)*t),r=Math.round(a.y+(b.y-a.y)*t),k=r*cols+c;if(k===lastK||BOX[k])continue;lastK=k;PTH[k]=i+1;PIX[k]=idx++}}}
-function placeLabels(){$('#labs').innerHTML=stations.map((s,i)=>{const px=(s.x+.5)*cell,py=(s.y+.5)*cell;let pos,cls='';if(narrow){if(i%2){pos=`left:${px-4.6*cell}px;top:${py}px`;cls=' nl'}else{pos=`left:${px+4.6*cell}px;top:${py}px`;cls=' nr'}}else if(i%2)pos=`left:${px}px;top:${py+4.1*cell}px`;else{pos=`left:${px}px;top:${py-4.1*cell}px`;cls=' up'};return `<span class="ico ms p" id="ico${i}" aria-hidden="true" style="left:${px}px;top:${py}px;font-size:${6.6*cell}px"></span><div class="lab p${cls}" id="lab${i}" style="${pos}"><b></b><small>Pendiente</small></div>`}).join('');paintLabels()}
+function placeLabels(){$('#labs').innerHTML=stations.map((s,i)=>{const px=(s.x+.5)*cell,py=(s.y+.5)*cell;let pos,cls='';if(narrow){if(i%2){pos=`left:${px-4.6*cell}px;top:${py}px`;cls=' nl'}else{pos=`left:${px+4.6*cell}px;top:${py}px`;cls=' nr'}}else if(i%2)pos=`left:${px}px;top:${py+4.1*cell}px`;else{pos=`left:${px}px;top:${py-4.1*cell}px`;cls=' up'};return `<span class="ico p" id="ico${i}" aria-hidden="true" style="left:${px}px;top:${py}px;width:${6.4*cell}px;height:${6.4*cell}px"><span class="ms" style="font-size:${3.6*cell}px"></span></span><div class="lab p${cls}" id="lab${i}" style="${pos}"><b></b><small>Pendiente</small></div>`}).join('');paintLabels()}
 function paintLabels(){NAMES.forEach((n,i)=>{const e=$('#lab'+i);if(!e)return;const p=trace&&trace.pasos[i];const hecho=i<done;const k=hecho?(i>=simFrom?'s':'r'):'p';
  e.className=e.className.replace(/\b(p|r|s|cur)\b/g,'').replace(/\s+/g,' ').trim()+' '+k+(i===done-1?' cur':'');
- const ic=$('#ico'+i);if(ic){ic.className='ico ms '+k+(i===done-1?' cur':'');ic.textContent=ICONS[canal==='retiro'?'retiro':'punto'][i]}
+ const ic=$('#ico'+i);if(ic){ic.className='ico '+k+(i===done-1?' cur':'');ic.firstChild.textContent=ICONS[canal==='retiro'?'retiro':'punto'][i]}
  e.querySelector('b').textContent=`${i+1}. ${i===1&&canal==='retiro'?'Retiro solicitado':n}`;e.querySelector('small').textContent=hecho?(i>=simFrom?'Simulado':'Registrado'):'Pendiente'})}
 const ez=a=>a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2;
 function step(dt){T+=dt;
@@ -262,7 +294,7 @@ function draw(){const x=cv.getContext('2d');x.fillStyle='#121212';x.fillRect(0,0
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const l=D[r*cols+c],g=.7+.3*Math.min(5,l)/5,sz=cell*.88*g,px=c*cell+(cell-sz)/2,py=r*cell+(cell-sz)/2;
   x.fillStyle=mix(l);x.beginPath();x.roundRect(px,py,sz,sz,sz*.2);x.fill()}}
 let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)}
-new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-W)>1)layout()}).observe(stage);layout();for(let i=0;i<60;i++)step(1/30);requestAnimationFrame(loop);
+new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-W)>1||(VIVO&&Math.abs(stage.clientHeight-H)>1))layout()}).observe(stage);layout();for(let i=0;i<60;i++)step(1/30);requestAnimationFrame(loop);
 function moveTo(i,dur){const b=stations[i];if(i===0){blob.sx=b.x;blob.sy=Math.max(0,b.y-(narrow?4:6))}else{const a=stations[i-1];blob.sx=a.x;blob.sy=a.y}blob.to=i;blob.dur=dur;blob.t=RM?1:0;blob.on=!RM;blob.trail=[]}
 
 /* ---------- recorrido ---------- */
@@ -272,7 +304,15 @@ async function walk(to,ms=2400){const g=gen;walking=true;
  for(let i=done;i<to;i++){if(g!==gen)return;moveTo(i,ms/1000*.85);await sleep(RM?30:ms);if(g!==gen)return;done=i+1;paintLabels();showNow();await sleep(RM?0:700)}
  if(g===gen)walking=false}
 function setCanal(c){if(c!==canal){canal=c;build();paintLabels()}}
-function showNow(){if(!trace)return;$('#code').textContent=trace.codigo;
+const CICON={'Celulares':'smartphone','Baterías':'battery_full','Notebooks':'laptop_mac','Cables':'electrical_services','Televisores o monitores':'tv','Computadores de escritorio':'desktop_windows','Electrodomésticos pequeños':'blender','Electrodomésticos grandes':'kitchen'};
+const kg=v=>v==null?'':String(Math.round(v*100)/100).replace('.',',')+' kg';
+function ficha(){if(!trace){$('#ficha').innerHTML='';return}const P=trace.pasos,D=i=>i<done&&P[i]?P[i].detalle||{}:null;
+ const f=(lab,val,i)=>{const on=i<done&&val;return `<div class="${on?'':'off'}"><small>${lab}</small><b>${on?esc(val):'—'}</b>${on&&i>=simFrom?'<em>simulado</em>':''}</div>`};
+ const d1=D(1)||{},d3=D(3)||{},d4=D(4)||{},d5=D(5)||{},d6=D(6)||{};
+ $('#ficha').innerHTML=`<div class="fi-h"><p class="k" style="margin:0">Registro del operador · proyección</p><span class="chip ${done>2?'cs':'cr'}">${trace.codigo}</span></div>
+ <table class="ft"><thead><tr><th>Categoría</th><th class="r">Cant.</th><th class="r">Kg est.</th><th>Destino</th></tr></thead><tbody>${(trace.items||[]).map(x=>`<tr><td><span class="ci"><span class="ms">${CICON[x.categoria]||'devices'}</span></span>${esc(x.categoria)}</td><td class="r">${esc(x.cantidad)}</td><td class="r">${esc(kg(x.kg))}</td><td style="font-size:13px;color:var(--mut)">${esc(x.destino||'')}</td></tr>`).join('')}</tbody></table>
+ <div class="fg">${f(trace.canal==='retiro'?'Retiro en':'Punto',d1.punto||(done>1?(trace.canal==='retiro'?'Domicilio':'Punto limpio'):''),1)}${f('Retirado por','Conductor del operador',2)}${f('Kg en báscula',d3.kg_real!=null?kg(d3.kg_real):'',3)}${f('Lote',d4.lote,4)}${f('Valorizador',d5.valorizador,5)}${f('Reporte REP',d6.periodo?'Periodo '+d6.periodo:'',6)}</div>`}
+function showNow(){ficha();if(!trace)return;$('#code').textContent=trace.codigo;
  if(!done){$('#now').innerHTML='<b>Llegando a la base de datos…</b>';return}
  const i=done-1,p=trace.pasos[i],d=p.detalle||{};const bits=[];if(d.punto)bits.push(d.punto);if(d.kg_real)bits.push(`${d.kg_real} kg en báscula (se declararon ${d.kg_declarado} kg)`);if(d.lote)bits.push(`Lote ${d.lote}`);if(d.valorizador)bits.push(d.valorizador);if(d.nota)bits.push(d.nota);if(d.periodo)bits.push(`Periodo ${d.periodo}`);
  $('#now').innerHTML=`<span class="chip ${p.simulado?'cs':'cr'}">${p.simulado?'Simulado':'Registrado'}</span> <b>${i+1}. ${esc(p.paso)}</b><p>${esc(ACT[p.actor]||p.actor)} · ${esc(fmt(p.cuando))}${bits.length?' · '+esc(bits.join(' · ')):''}</p>`;
@@ -315,7 +355,7 @@ async function list(){try{const l=await rpc('ultimas_declaraciones');$('#recent'
 async function rep(){try{const r=await rpc('reporte');$('#rep').className=r.length?'':'empty';$('#rep').innerHTML=r.length?`<table><thead><tr><th>Mes</th><th>Categoría</th><th class="r">Kg</th><th class="r">Lotes</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.periodo)}</td><td>${esc(x.categoria)}</td><td class="r">${esc(String(x.kg_reales).replace('.',','))}</td><td class="r">${esc(x.lotes)}</td></tr>`).join('')}</tbody></table><p class="empty" style="font-size:13px;margin:8px 0 0">Todo lo de esta tabla viene de pasos simulados.</p>`:'Aún no hay kilos recibidos. Recorre una entrega hasta el paso 4.'}catch(e){$('#rep').textContent=e.message}}
 
 renderPick();rep();
-if(VIVO){try{const q=qrcode(0,'M');q.addData(location.origin+location.pathname);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:8,margin:1,scalable:true})}catch{$('#qrImg').textContent=location.origin+location.pathname}
+if(VIVO){try{const q=qrcode(0,'M');q.addData(location.origin+'/?jurado');q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:8,margin:1,scalable:true})}catch{$('#qrImg').textContent=location.origin+'/?jurado'}
  $('#wait').hidden=false;poll();setInterval(poll,2500);setInterval(()=>{if(feed.length)renderFeed(new Set())},15000)}
 else{$('#h1').textContent='¿En qué punto estás?';$('#lead').textContent='Elige el punto donde dejas tu aparato. Luego lo declaras en la app de e-cycle, igual que cualquier persona.'}
 }
