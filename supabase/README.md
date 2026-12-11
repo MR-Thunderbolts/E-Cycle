@@ -36,6 +36,8 @@ Cada cosa que le pasa a un aparato o a un lote escribe una fila en `eventos`. Es
 - `reporte()` → kilos reales por categoría y mes (hoy, todo simulado)
 - `ultimas_declaraciones()` → últimos 12 códigos, sin datos personales (para la consola de la demo)
 
+**Consola de trazabilidad:** `public/trazabilidad.html` (en el preview: `/trazabilidad.html`). Busca un código, muestra los 7 pasos con lo real y lo simulado, permite simular el siguiente paso del operador y declarar una entrega de prueba. Está fuera de la app: no cambia los flujos aprobados.
+
 Proyecto Supabase: `e-cycle-mvp` (São Paulo, plan gratis). Las tablas no se leen directo desde la API salvo el catálogo; todo pasa por estas funciones. Los avisos del linter «SECURITY DEFINER ejecutable por anon» son intencionales.
 
 ## Límites conocidos
