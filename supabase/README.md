@@ -32,6 +32,11 @@ Cada cosa que le pasa a un aparato o a un lote escribe una fila en `eventos`. Es
 - `mi_cuenta(dispositivo)` → saldo e historial
 - `canjear(dispositivo, recompensa)` → código de canje
 - `demo_avanzar(codigo)` → avanza un paso B2B simulado
+- `carga_sector(comuna)` → carga del sector (base de ejemplo + solicitudes pendientes)
+- `reporte()` → kilos reales por categoría y mes (hoy, todo simulado)
+- `ultimas_declaraciones()` → últimos 12 códigos, sin datos personales (para la consola de la demo)
+
+Proyecto Supabase: `e-cycle-mvp` (São Paulo, plan gratis). Las tablas no se leen directo desde la API salvo el catálogo; todo pasa por estas funciones. Los avisos del linter «SECURITY DEFINER ejecutable por anon» son intencionales.
 
 ## Límites conocidos
 

@@ -96,14 +96,6 @@ export const solicitarRetiro = async (
 
 /** Carga real del sector (base de ejemplo + solicitudes pendientes). */
 export const cargaSector = async (comuna: string): Promise<number | null> => {
-    if (!backendOn) return null;
-    try {
-        const res = await fetch(`${URL}/rest/v1/carga_sectores?comuna=eq.${encodeURIComponent(comuna)}&select=carga_kg&limit=1`, {
-            headers: { apikey: KEY! },
-        });
-        const rows = (await res.json()) as { carga_kg: number }[];
-        return rows[0] ? Number(rows[0].carga_kg) : null;
-    } catch {
-        return null;
-    }
+    const r = await rpc<{ carga_kg: number } | null>('carga_sector', { p_comuna: comuna });
+    return r ? Number(r.carga_kg) : null;
 };

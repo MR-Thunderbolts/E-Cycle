@@ -2,8 +2,8 @@
 
 alter table public.categorias add column en_punto boolean not null default true; -- false = solo retiro a domicilio
 
-create function public.nuevo_codigo(prefijo text) returns text language sql volatile as $$
-  select prefijo || '-' || upper(substr(translate(encode(gen_random_bytes(9),'base64'),'+/=0O1lI','XYZ'), 1, 6))
+create function public.nuevo_codigo(prefijo text) returns text language sql volatile set search_path = '' as $$
+  select prefijo || '-' || upper(substr(translate(encode(extensions.gen_random_bytes(9),'base64'),'+/=0O1lI','XYZ'), 1, 6))
 $$;
 
 -- CLASIFICAR + TRAZAR + EDUCAR en una sola llamada: declarar en un punto.
@@ -179,6 +179,16 @@ begin
   return trazar(d.codigo);
 end $$;
 
+-- Para la consola de la demo: últimos códigos, sin datos personales.
+create function public.ultimas_declaraciones() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(x order by x->>'creado_en' desc), '[]') from (
+    select jsonb_build_object('codigo', d.codigo, 'canal', d.canal, 'creado_en', d.creado_en,
+             'lugar', coalesce(p.nombre, s.comuna)) as x
+    from declaraciones d left join puntos p on p.id = d.punto_id left join solicitudes_retiro s on s.id = d.solicitud_id
+    order by d.creado_en desc limit 12) t
+$$;
+
 -- REPORTE REP (proyección): kilos reales por categoría y mes, separando lo simulado.
 create view public.reporte_rep with (security_invoker = false) as
   select to_char(r.creado_en, 'YYYY-MM') as periodo, c.nombre as categoria,
@@ -189,5 +199,7 @@ create view public.reporte_rep with (security_invoker = false) as
 -- Permisos: la app (anon) solo ejecuta funciones y lee catálogo y vistas agregadas.
 revoke execute on all functions in schema public from public, anon, authenticated;
 grant execute on function public.registrar_entrega(uuid, text, jsonb), public.solicitar_retiro(uuid, text, text, text, text, jsonb),
-  public.trazar(text), public.mi_cuenta(uuid), public.canjear(uuid, text), public.demo_avanzar(text) to anon, authenticated;
+  public.trazar(text), public.mi_cuenta(uuid), public.canjear(uuid, text), public.demo_avanzar(text),
+  public.ultimas_declaraciones() to anon, authenticated;
+revoke all on public.carga_sectores, public.reporte_rep from anon, authenticated;
 grant select on public.carga_sectores, public.reporte_rep to anon, authenticated;

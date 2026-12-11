@@ -4,7 +4,7 @@
 -- Lo B2B (retiro, recepción, lote, valorizador, reporte) es PROYECCIÓN: aquí existe
 -- como estructura y se puede simular, marcando cada evento con simulado = true.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ───────────── Catálogo (lectura pública) ─────────────
 create table public.categorias (
@@ -25,7 +25,7 @@ create table public.puntos (
   tipo text not null check (tipo in ('Punto limpio','Punto municipal','Tienda asociada','Centro de salud')),
   horario text[] not null default '{}',
   comunitario boolean not null default true,
-  qr_token text not null unique default encode(gen_random_bytes(6),'hex') -- lo que imprime el QR del contenedor
+  qr_token text not null unique default encode(extensions.gen_random_bytes(6),'hex') -- lo que imprime el QR del contenedor
 );
 
 create table public.punto_categorias (
@@ -133,7 +133,7 @@ create table public.eventos (
 create index on public.eventos (declaracion_id, ocurrido_en);
 create index on public.eventos (lote_id, ocurrido_en);
 
-create function public.eventos_inmutables() returns trigger language plpgsql as $$
+create function public.eventos_inmutables() returns trigger language plpgsql set search_path = '' as $$
 begin raise exception 'El registro de eventos solo se agrega: no se edita ni se borra'; end $$;
 create trigger eventos_solo_agregar before update or delete on public.eventos
   for each row execute function public.eventos_inmutables();
