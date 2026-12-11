@@ -5,7 +5,7 @@ import { DEMO_ACCOUNT, GUEST_POINTS_TTL_MS } from '@/constants/ciudadano';
 import { LOGO_SPLASH_MS } from '@/components/ui/Brand/AnimatedLogo';
 import { storage } from '@/utils/storage';
 import { CiudadanoContext, ConfirmRequest, RegisterMode, ToastState } from './CiudadanoContext';
-import { puntoDesdeEnlace } from '@/utils/deepLink';
+import { entraPorQR } from '@/utils/deepLink';
 
 const KEY_THEME = 'theme';
 const KEY_GUEST = 'ec-guest-points';
@@ -30,7 +30,7 @@ const readGuestPoints = (): number => {
 const today = () => 'Hoy';
 
 export const CiudadanoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [tab, setTab] = useState<TabType>(() => (puntoDesdeEnlace() ? 'escaner' : 'explorar'));
+    const [tab, setTab] = useState<TabType>(() => (entraPorQR() ? 'escaner' : 'explorar'));
     const [dark, setDarkState] = useState(() => storage.getRaw(KEY_THEME) !== 'light');
 
     const [loading, setLoading] = useState(true);
@@ -78,7 +78,7 @@ export const CiudadanoProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     useEffect(() => {
         const a = setTimeout(() => setLoading(false), LOADING_MS);
         // Quien llega desde el QR de un punto va directo a declarar, sin la tarjeta de bienvenida.
-        const b = puntoDesdeEnlace() ? undefined : setTimeout(() => setShowWelcome(true), WELCOME_MS);
+        const b = entraPorQR() ? undefined : setTimeout(() => setShowWelcome(true), WELCOME_MS);
         return () => {
             clearTimeout(a);
             clearTimeout(b);

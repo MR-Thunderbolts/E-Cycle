@@ -5,9 +5,9 @@ import { CLEAN_POINTS, MATERIAL_CATEGORIES } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
 import { fmtNumber } from '@/utils/format';
 import { registrarEntrega } from '@/lib/backend';
-import { puntoDesdeEnlace } from '@/utils/deepLink';
+import { modoJurado, puntoDesdeEnlace } from '@/utils/deepLink';
 
-type Stage = 'camera' | 'scanning' | 'declare' | 'validating' | 'done';
+type Stage = 'point' | 'camera' | 'scanning' | 'declare' | 'validating' | 'done';
 type Cam = 'idle' | 'on' | 'denied' | 'unsupported';
 
 /** «Leyendo código…» stays for 1.4 s. */
@@ -29,7 +29,10 @@ const corner = (pos: React.CSSProperties): React.CSSProperties => ({
 /** Escanear (mobile only): viewfinder → declare what you drop off → points earned. */
 const Scan: React.FC = () => {
     const app = useCiudadano();
-    const [stage, setStage] = useState<Stage>('camera');
+    // Demo de la defensa: desde el QR se elige el punto y se declara directo (ver utils/deepLink).
+    const jurado = modoJurado();
+    const [pointId, setPointId] = useState<string | null>(puntoDesdeEnlace);
+    const [stage, setStage] = useState<Stage>(() => (pointId ? 'declare' : jurado ? 'point' : 'camera'));
     const [torch, setTorch] = useState(false);
     const [qty, setQty] = useState<Record<string, number>>({});
     const [earned, setEarned] = useState(0);
@@ -39,8 +42,8 @@ const Scan: React.FC = () => {
     const [cam, setCam] = useState<Cam>('idle');
     const [torchOk, setTorchOk] = useState(false);
 
-    // The QR identifies the clean point; the demo uses the first one unless the link names one (`?punto=`).
-    const point = CLEAN_POINTS.find((p) => p.id === puntoDesdeEnlace()) ?? CLEAN_POINTS[0];
+    // The QR identifies the clean point; the demo uses the first one unless the link or the picker names one.
+    const point = CLEAN_POINTS.find((p) => p.id === pointId) ?? CLEAN_POINTS[0];
     const accepted = MATERIAL_CATEGORIES.filter((c) => point.materials.includes(c.id));
 
     useEffect(() => {
@@ -133,10 +136,61 @@ const Scan: React.FC = () => {
 
     const reset = () => {
         setQty({});
-        setStage('camera');
+        setStage(jurado ? 'point' : 'camera');
+    };
+
+    const pick = (id: string) => {
+        setPointId(id);
+        setQty({});
+        setStage('declare');
     };
 
     let body: React.ReactNode;
+
+    if (stage === 'point') {
+        body = (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <h1 style={screen.h1}>¿En qué punto estás?</h1>
+                    <p style={screen.p}>Elige el punto donde dejas tus aparatos. Cada punto recibe solo algunas categorías.</p>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {CLEAN_POINTS.map((p) => (
+                        <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => pick(p.id)}
+                            style={{
+                                ...screen.card,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                padding: 14,
+                                width: '100%',
+                                textAlign: 'left',
+                                color: 'inherit',
+                                font: 'inherit',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            <div style={{ ...screen.ico('var(--brand-fg)'), background: 'color-mix(in oklch, var(--brand-fg) 12%, transparent)' }}>
+                                <Icon name="location_on" />
+                            </div>
+                            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>{p.name}</div>
+                                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{p.address}</div>
+                                <div style={{ display: 'flex', gap: 6, color: 'var(--brand-fg)' }} aria-label={`Recibe ${p.materials.length} categorías`}>
+                                    {MATERIAL_CATEGORIES.filter((c) => p.materials.includes(c.id)).map((c) => (
+                                        <Icon key={c.id} name={c.iconName} size={18} />
+                                    ))}
+                                </div>
+                            </div>
+                            <Icon name="chevron_right" style={{ color: 'var(--text-muted)' }} />
+                        </button>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     if (stage === 'camera' || stage === 'scanning') {
         body = (
@@ -228,7 +282,7 @@ const Scan: React.FC = () => {
         body = (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}>
-                    <IconButton icon="arrow_back" variant="ghost" ariaLabel="Volver a la cámara" onClick={reset} />
+                    <IconButton icon="arrow_back" variant="ghost" ariaLabel={jurado ? 'Elegir otro punto' : 'Volver a la cámara'} onClick={reset} />
                     <Badge variant="success" dot>
                         {point.name}
                     </Badge>
@@ -333,7 +387,7 @@ const Scan: React.FC = () => {
                         Ver mis beneficios
                     </Button>
                     <Button variant="ghost" fullWidth onClick={reset}>
-                        Escanear otra vez
+                        {jurado ? 'Entregar otra vez' : 'Escanear otra vez'}
                     </Button>
                 </div>
             </div>
