@@ -1,5 +1,6 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Chip, Counter, Enter, Icon, IconButton, Input, LoadingSteps, ProgressBar, screen } from '@/components/ui';
+import { solicitarRetiro, cargaSector } from '@/lib/backend';
 import { COMUNAS, FREE_PICKUP_KG, PICKUP_ITEMS, PICKUP_POINTS_PER_KG, SECTOR } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
 import { fmtKg } from '@/utils/format';
@@ -71,7 +72,12 @@ const Pickup: React.FC = () => {
 
     const kg = PICKUP_ITEMS.reduce((s, i) => s + (qty[i.id] || 0) * i.kg, 0);
     const units = Object.values(qty).reduce((a, b) => a + b, 0);
-    const fill = Math.min(100, Math.round(((SECTOR.kg + kg) / SECTOR.capacityKg) * 100));
+    // Con backend, la carga del sector suma las solicitudes reales pendientes; sin él, el valor de ejemplo.
+    const [sectorKg, setSectorKg] = useState(SECTOR.kg);
+    useEffect(() => {
+        cargaSector('La Florida').then((v) => v !== null && setSectorKg(v));
+    }, [step]);
+    const fill = Math.min(100, Math.round(((sectorKg + kg) / SECTOR.capacityKg) * 100));
     const free = kg >= FREE_PICKUP_KG;
 
     /** A missing field shakes its group (±8 px, 420 ms) and turns red. */
@@ -94,6 +100,7 @@ const Pickup: React.FC = () => {
     };
 
     const scheduled = () => {
+        void solicitarRetiro(where, days, slots, qty);
         setScheduling(false);
         setStep(4);
         if (!app.signedIn) setTimeout(() => app.openNudge(Math.round(kg * PICKUP_POINTS_PER_KG)), NUDGE_DELAY_MS);
