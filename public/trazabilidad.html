@@ -2,10 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* Chrome 69 (Flip 2): ctx.roundRect no existe. */if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+(r&&r.length?r[0]:r)||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this};</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>e-cycle · ¿Qué pasó con mi aparato?</title>
 <meta name="robots" content="noindex">
-<script>/* El QR del jurado ahora abre la app directo; esta dirección queda como respaldo. */if(!/[?&]vivo/.test(location.search))location.replace('/?jurado')</script>
+<script>if (!/[?&]vivo/.test(location.search)) location.replace("/?jurado");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block" rel="stylesheet">
 <style>
@@ -215,110 +217,337 @@ body.vivo .panel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
-{
-/* Pantalla en vivo v5. Cada entrega es un orbe con su código que recorre los 7 pasos.
-   Pasos 1-2 los registra la app de verdad; la pantalla simula 3-7 con demo_avanzar hasta el final.
-   Lo registrado se ve sólido; lo simulado, como anillo y ruta punteada. */
-const URL_='https://iuywmhzzqmbwpynvtmha.supabase.co',KEY='sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL';
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rpc=async(fn,a={})=>{const r=await fetch(`${URL_}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);return j};
-const hms=t=>new Date(t||Date.now()).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-const ago=t=>{const s=Math.max(0,(Date.now()-new Date(t))/1000);return s<60?`hace ${Math.round(s)} s`:s<3600?`hace ${Math.round(s/60)} min`:new Date(t).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NAMES=['Declarado','Entregado en el punto','Retirado','Recibido y pesado','En lote','Valorizador','Reporte REP'];
-const TIPO=['declarado','entregado_en_punto','retirado','recibido','en_lote','entregado_valorizador','reportado'];
-const ACT={ciudadano:'ciudadano',conductor:'conductor',gestion:'gestión',valorizador:'valorizador',sistema:'sistema'};
-const ICONS=['smartphone','location_on','local_shipping','scale','inventory_2','factory','fact_check'];
-const SIM=2;                 // desde el paso 3 (índice 2) es simulado
-const MOVE=2.6,WAIT=2400;    // segundos por tramo; pausa antes de simular el siguiente paso
-const WINDOW=2*3600e3;       // entregas de las últimas 2 h entran a la pantalla
-
-/* ---------- Liquid Pixel ---------- */
-const C=['#161e1c','#093029','#004D40','#0c8b6f','#19B99A','#1DE9B6'],AQ='#A6F8F2';
-const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)),PAL=[...C,AQ].map(hex),CC={};
-const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const mix=l=>{l=cl(l,0,6);const lo=Math.min(5,Math.floor(l)),t=Math.round((l-lo)*12)/12,k=lo*13+t*12;if(CC[k])return CC[k];const a=PAL[lo],b=PAL[lo+1];return CC[k]=`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
-const cv=$('#cv'),stage=$('#stage');
-let W=0,H=0,cols=64,rows=25,cell=10,D=new Float32Array(0),stations=[],T=0,PTH=new Int8Array(0),PIX=new Int16Array(0),BOX=new Uint8Array(0);
-function layout(){const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight||420;cell=Math.min(W/64,H/25);cols=Math.ceil(W/cell);rows=Math.ceil(H/cell);
- cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.getContext('2d').setTransform(d,0,0,d,0,0);D=new Float32Array(cols*rows);
- stations=NAMES.map((_,i)=>({x:Math.round(cols*(.07+.86*i/6)),y:Math.round(rows*(i%2?.64:.32))}));
- const n=cols*rows;PTH=new Int8Array(n);PIX=new Int16Array(n);BOX=new Uint8Array(n);
- stations.forEach(s=>{for(let ry=-3;ry<=3;ry++)for(let rx=-3;rx<=3;rx++){const c=s.x+rx,r=s.y+ry;if(c>=0&&r>=0&&c<cols&&r<rows)BOX[r*cols+c]=1}});
- for(let i=0;i<6;i++){const a=stations[i],b=stations[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);let idx=0,lastK=-1;for(let t=0;t<=1;t+=.2/L){const c=Math.round(a.x+(b.x-a.x)*t),r=Math.round(a.y+(b.y-a.y)*t),k=r*cols+c;if(k===lastK||BOX[k])continue;lastK=k;PTH[k]=i+1;PIX[k]=idx++}}
- $('#labs').innerHTML=stations.map((s,i)=>{const px=(s.x+.5)*cell,py=(s.y+.5)*cell,k=i<SIM?'r':'s';const pos=i%2?`left:${px}px;top:${py+4.1*cell}px`:`left:${px}px;top:${py-4.1*cell}px`;
-  return `<span class="ico ${k}" id="ico${i}" aria-hidden="true" style="left:${px}px;top:${py}px;width:${6.4*cell}px;height:${6.4*cell}px"><span class="ms" style="font-size:${3.6*cell}px">${ICONS[i]}</span></span><div class="lab ${k}${i%2?'':' up'}" style="${pos}"><b>${i+1}. ${NAMES[i]}</b><small>${i<SIM?'Registrado':'Simulado'}</small></div>`}).join('')}
-
-/* ---------- entregas (orbes) ---------- */
-const agents=new Map();let selected=null,evCount=0;
-const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-// posición en la órbita alrededor del ícono: cada entrega tiene su ángulo, así no se tapan
-function orbit(a,i){const s=stations[i],ang=a.ang+T*.3,R=5.4;return [s.x+Math.cos(ang)*R,s.y+Math.sin(ang)*R*.8]}
-function addAgent(x){if(agents.has(x.codigo))return;const a={code:x.codigo,persona:x.persona,n:0,shown:0,from:0,to:0,t:1,ang:(hash(x.codigo)%360)*Math.PI/180,trace:null,busy:false,next:0,done:0,x:0,y:0,trail:[],tag:null};
- a.tag=document.createElement('div');a.tag.className='tag';a.tag.innerHTML=`${avatar(x.persona)}<span>${esc(x.codigo)}</span><em></em>`;$('#tags').appendChild(a.tag);
- const s=stations[0];a.x=s.x;a.y=Math.max(1,s.y-8);agents.set(a.code,a);if(!selected)selected=a.code;
- rpc('trazar',{p_codigo:a.code}).then(t=>{a.trace=t;a.n=t.pasos.filter(p=>p.hecho).length}).catch(()=>{})}
-function startMove(a){const i=a.shown;a.from=a.shown?a.shown-1:-1;a.to=i;a.t=RM?1:0}
-function arrive(a){a.shown++;const i=a.shown-1,p=a.trace&&a.trace.pasos[i];const ic=$('#ico'+i);if(ic){ic.classList.add('hit');setTimeout(()=>ic.classList.remove('hit'),700)}
- logEv(a,i,p);if(a.code===selected)ficha();renderFeed()}
-async function simulate(a){a.busy=true;try{const r=await rpc('demo_avanzar',{p_codigo:a.code});const t=r&&r.pasos?r:(r&&r.traza)||await rpc('trazar',{p_codigo:a.code});a.trace=t;a.n=t.pasos.filter(p=>p.hecho).length;if(a.n>=4)rep()}catch(e){a.next=performance.now()+5000}a.busy=false;a.next=Math.max(a.next,performance.now()+WAIT)}
-function tick(dt){const now=performance.now();
- for(const a of agents.values()){
-  if(a.t<1){a.t=Math.min(1,a.t+dt/MOVE);const e=ez(a.t),[bx,by]=orbit(a,a.to);let ax,ay;if(a.from<0){[ax,ay]=[stations[0].x,Math.max(1,stations[0].y-8)]}else[ax,ay]=orbit(a,a.from);a.x=ax+(bx-ax)*e;a.y=ay+(by-ay)*e-Math.sin(e*Math.PI)*1.2;if(a.t>=1)arrive(a)}
-  else if(a.shown>0){[a.x,a.y]=orbit(a,a.shown-1)}
-  if(a.t>=1&&a.trace){if(a.shown<a.n)startMove(a);else if(a.n<7&&!a.busy&&now>a.next)simulate(a);else if(a.n>=7&&a.shown>=7&&!a.done)a.done=now}
-  if(a.done&&now-a.done>9000){a.tag.classList.add('out');if(now-a.done>10000){a.tag.remove();agents.delete(a.code)}}
-  a.trail.push([a.x,a.y,T]);while(a.trail.length&&T-a.trail[0][2]>.5)a.trail.shift()}
- $('#act').textContent=agents.size?`${agents.size} en recorrido`:''}
-const ez=a=>a<.5?4*a*a*a:1-Math.pow(-2*a+2,3)/2;
-function step(dt){T+=dt;tick(dt);const k=RM?1:1-Math.exp(-dt/.18),list=[...agents.values()];
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;let l=0;
-  if(PTH[i]){const g=PTH[i]-1,ix=PIX[i];l=g+1>=SIM?(ix%2?0:1.7):2}
-  else if(!BOX[i]){for(let q=0;q<3;q++){const gx=cols*(.5+.44*Math.sin(T*.05+q*2.1)),gy=rows*(.5+.4*Math.cos(T*.043+q*1.7)),rr=3.2+.7*Math.sin(T*.2+q),d=Math.hypot(c-gx,r-gy);if(d<rr)l=Math.max(l,.7+(1-d/rr)*.4)}}
-  for(const a of list){const sim=a.shown>SIM||(a.t<1&&a.to>=SIM);
-   for(const [x,y,t] of a.trail){const f=1-(T-t)/.5,d=Math.hypot(c-x,r-y);if(d<.7*f)l=Math.max(l,.8+.8*f)}
-   const d=Math.hypot(c-a.x,r-a.y),R=2+.15*Math.sin(T*3+a.ang);
-   if(d<R){l=Math.max(l,sim?(d>R*.55?4.8:.9):(d<R*.5?5.6:5))}}
-  D[i]+=(l-D[i])*k}
- for(const a of list){if(!a.tag)continue;const px=(a.x+.5)*cell,py=(a.y+.5)*cell-2.6*cell;a.tag.style.transform=`translate(${px}px,${py}px) translate(-50%,-100%)`;const sim=a.shown>SIM;a.tag.classList.toggle('s',sim);a.tag.querySelector('em').textContent=sim?'simulado':''}}
-function draw(){const x=cv.getContext('2d');x.fillStyle='#121212';x.fillRect(0,0,W,H);
- for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const l=D[r*cols+c],g=.7+.3*Math.min(5,l)/5,sz=cell*.88*g,px=c*cell+(cell-sz)/2,py=r*cell+(cell-sz)/2;x.fillStyle=mix(l);x.beginPath();x.roundRect(px,py,sz,sz,sz*.2);x.fill()}}
-let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)}
-new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-W)>1||Math.abs(stage.clientHeight-H)>1)layout()}).observe(stage);layout();requestAnimationFrame(loop);
-
-/* ---------- registro de eventos ---------- */
-function logEv(a,i,p){evCount++;$('#evn').textContent=evCount;const sim=p?p.simulado:i>=SIM;const d=(p&&p.detalle)||{};const extra=d.kg_real!=null?` · ${String(d.kg_real).replace('.',',')} kg`:d.lote?` · ${d.lote}`:'';
- const el=document.createElement('div');el.className='ev';el.innerHTML=`<time>${hms(p&&p.cuando)}</time><b>${esc(a.code)}</b><span>${TIPO[i]} · ${esc(ACT[p&&p.actor]||'')}${esc(extra)}</span><i class="${sim?'s':'r'}">${sim?'simulado':'real'}</i>`;
- const log=$('#log');const e=log.querySelector('.empty');if(e)e.remove();log.prepend(el);while(log.children.length>40)log.lastChild.remove()}
-
-/* ---------- lista, ficha y reporte ---------- */
-let feed=[],seen=null;
-const avatar=p=>{const v=parseInt(p||'0',16)||0,lv=[3,4,5][v%3];let h='';for(let r=0;r<3;r++)for(let c=0;c<3;c++){const b=(v>>(r*2+Math.min(c,2-c)))&1;h+=`<i style="${b?`background:${C[lv]}`:''}"></i>`}return `<span class="av" aria-hidden="true">${h}</span>`};
-const prog=n=>`<span class="pr" aria-label="${n} de 7 pasos">${Array.from({length:7},(_,i)=>`<i class="${i<n?(i<SIM?'r':'s'):''}"></i>`).join('')}</span>`;
-function renderFeed(fresh=new Set()){$('#cnt').textContent=feed.length;if(!feed.length)return;
- $('#feed').innerHTML=feed.slice(0,12).map(x=>{const a=agents.get(x.codigo),n=a?a.shown:(x.pasos||0);return `<button type="button" class="fi${selected===x.codigo?' on':''}${fresh.has(x.codigo)?' new':''}" data-c="${esc(x.codigo)}"><span class="who">${avatar(x.persona)}<span class="mono">${esc(x.codigo)}</span></span><span class="what">${esc((x.items||[]).map(i=>`${i.cantidad} × ${i.categoria}`).join(' · '))}</span><span class="where">Persona ${esc(x.persona)} · ${esc(x.lugar||'')} · ${esc(ago(x.creado_en))}</span>${prog(n)}</button>`}).join('')}
-$('#feed').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;selected=b.dataset.c;renderFeed();if(!agents.has(selected)){try{fichaTrace=await rpc('trazar',{p_codigo:selected})}catch{}}ficha()});
-const CICON={'Celulares':'smartphone','Baterías':'battery_full','Notebooks':'laptop_mac','Cables':'electrical_services','Televisores o monitores':'tv','Computadores de escritorio':'desktop_windows','Electrodomésticos pequeños':'blender','Electrodomésticos grandes':'kitchen'};
-const kg=v=>v==null?'':String(Math.round(v*100)/100).replace('.',',')+' kg';
-let fichaTrace=null;
-function ficha(){const a=agents.get(selected),t=a?a.trace:fichaTrace;if(!t||t.codigo!==selected)return;const done=a?a.shown:t.pasos.filter(p=>p.hecho).length,P=t.pasos,Dt=i=>i<done&&P[i]?P[i].detalle||{}:{};
- const f=(lab,val,i)=>{const on=i<done&&val;return `<div class="${on?'':'off'}"><small>${lab}</small><b>${on?esc(val):'—'}</b>${on&&i>=SIM?'<em>simulado</em>':''}</div>`};
- $('#ficha').innerHTML=`<div class="fi-h"><p class="k" style="margin:0">Registro del operador · proyección</p><span class="chip ${done>SIM?'cs':'cr'} mono">${esc(t.codigo)}</span></div>
- <table class="ft"><thead><tr><th>Categoría</th><th class="r">Cant.</th><th class="r">Kg est.</th><th>Destino</th></tr></thead><tbody>${(t.items||[]).map(x=>`<tr><td><span class="ci"><span class="ms">${CICON[x.categoria]||'devices'}</span></span>${esc(x.categoria)}</td><td class="r">${esc(x.cantidad)}</td><td class="r">${esc(kg(x.kg))}</td><td style="font-size:13px;color:var(--mut)">${esc(x.destino||'')}</td></tr>`).join('')}</tbody></table>
- <div class="fg">${f('Punto',Dt(1).punto,1)}${f('Retirado por','Conductor del operador',2)}${f('Kg en báscula',Dt(3).kg_real!=null?kg(Dt(3).kg_real):'',3)}${f('Lote',Dt(4).lote,4)}${f('Valorizador',Dt(5).valorizador,5)}${f('Reporte REP',Dt(6).periodo?'Periodo '+Dt(6).periodo:'',6)}</div>`}
-async function rep(){try{const r=await rpc('reporte');$('#rep').className=r.length?'':'empty';$('#rep').innerHTML=r.length?`<table><thead><tr><th>Mes</th><th>Categoría</th><th class="r">Kg</th><th class="r">Lotes</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.periodo)}</td><td>${esc(x.categoria)}</td><td class="r">${esc(String(x.kg_reales).replace('.',','))}</td><td class="r">${esc(x.lotes)}</td></tr>`).join('')}</tbody></table><p class="empty" style="font-size:13px;margin:8px 0 0">Todo lo de esta tabla viene de pasos simulados.</p>`:'Aún no hay kilos recibidos.'}catch(e){$('#rep').textContent=e.message}}
-async function poll(){try{const l=await rpc('ultimas_declaraciones');feed=l;const fresh=new Set();if(seen)for(const x of l)if(!seen.has(x.codigo))fresh.add(x.codigo);
- const first=!seen;seen=new Set(l.map(x=>x.codigo));
- // al abrir: las de las últimas 2 h que no terminaron; después: toda entrega nueva
- for(const x of [...l].reverse()){const recent=Date.now()-new Date(x.creado_en)<WINDOW;if(fresh.has(x.codigo)||(first&&recent&&(x.pasos||0)<7))addAgent(x)}
- if(fresh.size){selected=[...fresh][0];fichaTrace=null}
- renderFeed(fresh);ficha()}catch{}}
-setInterval(()=>{if(selected&&agents.has(selected))ficha()},1000);
-try{const q=qrcode(0,'M');q.addData(location.origin+'/?jurado');q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:8,margin:1,scalable:true})}catch{$('#qrImg').textContent=location.origin+'/?jurado'}
-rep();poll();setInterval(poll,2000);setInterval(()=>renderFeed(),15000);
-}
-</script>
+<script>{
+  let layout2 = function() {
+    const d = Math.min(2, devicePixelRatio || 1);
+    W = stage.clientWidth;
+    H = stage.clientHeight || 420;
+    cell = Math.min(W / 64, H / 25);
+    cols = Math.ceil(W / cell);
+    rows = Math.ceil(H / cell);
+    cv.width = Math.round(W * d);
+    cv.height = Math.round(H * d);
+    cv.getContext("2d").setTransform(d, 0, 0, d, 0, 0);
+    D = new Float32Array(cols * rows);
+    stations = NAMES.map((_, i) => ({ x: Math.round(cols * (0.07 + 0.86 * i / 6)), y: Math.round(rows * (i % 2 ? 0.64 : 0.32)) }));
+    const n = cols * rows;
+    PTH = new Int8Array(n);
+    PIX = new Int16Array(n);
+    BOX = new Uint8Array(n);
+    stations.forEach((s) => {
+      for (let ry = -3; ry <= 3; ry++) for (let rx = -3; rx <= 3; rx++) {
+        const c = s.x + rx, r = s.y + ry;
+        if (c >= 0 && r >= 0 && c < cols && r < rows) BOX[r * cols + c] = 1;
+      }
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = stations[i], b = stations[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y);
+      let idx = 0, lastK = -1;
+      for (let t = 0; t <= 1; t += 0.2 / L) {
+        const c = Math.round(a.x + (b.x - a.x) * t), r = Math.round(a.y + (b.y - a.y) * t), k = r * cols + c;
+        if (k === lastK || BOX[k]) continue;
+        lastK = k;
+        PTH[k] = i + 1;
+        PIX[k] = idx++;
+      }
+    }
+    $("#labs").innerHTML = stations.map((s, i) => {
+      const px = (s.x + 0.5) * cell, py = (s.y + 0.5) * cell, k = i < SIM ? "r" : "s";
+      const pos = i % 2 ? `left:${px}px;top:${py + 4.1 * cell}px` : `left:${px}px;top:${py - 4.1 * cell}px`;
+      return `<span class="ico ${k}" id="ico${i}" aria-hidden="true" style="left:${px}px;top:${py}px;width:${6.4 * cell}px;height:${6.4 * cell}px"><span class="ms" style="font-size:${3.6 * cell}px">${ICONS[i]}</span></span><div class="lab ${k}${i % 2 ? "" : " up"}" style="${pos}"><b>${i + 1}. ${NAMES[i]}</b><small>${i < SIM ? "Registrado" : "Simulado"}</small></div>`;
+    }).join("");
+  }, orbit2 = function(a, i) {
+    const s = stations[i], ang = a.ang + T * 0.3, R = 5.4;
+    return [s.x + Math.cos(ang) * R, s.y + Math.sin(ang) * R * 0.8];
+  }, addAgent2 = function(x) {
+    if (agents.has(x.codigo)) return;
+    const a = { code: x.codigo, persona: x.persona, n: 0, shown: 0, from: 0, to: 0, t: 1, ang: hash(x.codigo) % 360 * Math.PI / 180, trace: null, busy: false, next: 0, done: 0, x: 0, y: 0, trail: [], tag: null };
+    a.tag = document.createElement("div");
+    a.tag.className = "tag";
+    a.tag.innerHTML = `${avatar(x.persona)}<span>${esc(x.codigo)}</span><em></em>`;
+    $("#tags").appendChild(a.tag);
+    const s = stations[0];
+    a.x = s.x;
+    a.y = Math.max(1, s.y - 8);
+    agents.set(a.code, a);
+    if (!selected) selected = a.code;
+    rpc("trazar", { p_codigo: a.code }).then((t) => {
+      a.trace = t;
+      a.n = t.pasos.filter((p) => p.hecho).length;
+    }).catch(() => {
+    });
+  }, startMove2 = function(a) {
+    const i = a.shown;
+    a.from = a.shown ? a.shown - 1 : -1;
+    a.to = i;
+    a.t = RM ? 1 : 0;
+  }, arrive2 = function(a) {
+    a.shown++;
+    const i = a.shown - 1, p = a.trace && a.trace.pasos[i];
+    const ic = $("#ico" + i);
+    if (ic) {
+      ic.classList.add("hit");
+      setTimeout(() => ic.classList.remove("hit"), 700);
+    }
+    logEv2(a, i, p);
+    if (a.code === selected) ficha2();
+    renderFeed2();
+  }, tick2 = function(dt) {
+    const now = performance.now();
+    for (const a of agents.values()) {
+      if (a.t < 1) {
+        a.t = Math.min(1, a.t + dt / MOVE);
+        const e = ez(a.t), [bx, by] = orbit2(a, a.to);
+        let ax, ay;
+        if (a.from < 0) {
+          [ax, ay] = [stations[0].x, Math.max(1, stations[0].y - 8)];
+        } else [ax, ay] = orbit2(a, a.from);
+        a.x = ax + (bx - ax) * e;
+        a.y = ay + (by - ay) * e - Math.sin(e * Math.PI) * 1.2;
+        if (a.t >= 1) arrive2(a);
+      } else if (a.shown > 0) {
+        [a.x, a.y] = orbit2(a, a.shown - 1);
+      }
+      if (a.t >= 1 && a.trace) {
+        if (a.shown < a.n) startMove2(a);
+        else if (a.n < 7 && !a.busy && now > a.next) simulate(a);
+        else if (a.n >= 7 && a.shown >= 7 && !a.done) a.done = now;
+      }
+      if (a.done && now - a.done > 9e3) {
+        a.tag.classList.add("out");
+        if (now - a.done > 1e4) {
+          a.tag.remove();
+          agents.delete(a.code);
+        }
+      }
+      a.trail.push([a.x, a.y, T]);
+      while (a.trail.length && T - a.trail[0][2] > 0.5) a.trail.shift();
+    }
+    $("#act").textContent = agents.size ? `${agents.size} en recorrido` : "";
+  }, step2 = function(dt) {
+    T += dt;
+    tick2(dt);
+    const k = RM ? 1 : 1 - Math.exp(-dt / 0.18), list = [...agents.values()];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      let l = 0;
+      if (PTH[i]) {
+        const g = PTH[i] - 1, ix = PIX[i];
+        l = g + 1 >= SIM ? ix % 2 ? 0 : 1.7 : 2;
+      } else if (!BOX[i]) {
+        for (let q = 0; q < 3; q++) {
+          const gx = cols * (0.5 + 0.44 * Math.sin(T * 0.05 + q * 2.1)), gy = rows * (0.5 + 0.4 * Math.cos(T * 0.043 + q * 1.7)), rr = 3.2 + 0.7 * Math.sin(T * 0.2 + q), d = Math.hypot(c - gx, r - gy);
+          if (d < rr) l = Math.max(l, 0.7 + (1 - d / rr) * 0.4);
+        }
+      }
+      for (const a of list) {
+        const sim = a.shown > SIM || a.t < 1 && a.to >= SIM;
+        for (const [x, y, t] of a.trail) {
+          const f = 1 - (T - t) / 0.5, d2 = Math.hypot(c - x, r - y);
+          if (d2 < 0.7 * f) l = Math.max(l, 0.8 + 0.8 * f);
+        }
+        const d = Math.hypot(c - a.x, r - a.y), R = 2 + 0.15 * Math.sin(T * 3 + a.ang);
+        if (d < R) {
+          l = Math.max(l, sim ? d > R * 0.55 ? 4.8 : 0.9 : d < R * 0.5 ? 5.6 : 5);
+        }
+      }
+      D[i] += (l - D[i]) * k;
+    }
+    for (const a of list) {
+      if (!a.tag) continue;
+      const px = (a.x + 0.5) * cell, py = (a.y + 0.5) * cell - 2.6 * cell;
+      a.tag.style.transform = `translate(${px}px,${py}px) translate(-50%,-100%)`;
+      const sim = a.shown > SIM;
+      a.tag.classList.toggle("s", sim);
+      a.tag.querySelector("em").textContent = sim ? "simulado" : "";
+    }
+  }, draw2 = function() {
+    const x = cv.getContext("2d");
+    x.fillStyle = "#121212";
+    x.fillRect(0, 0, W, H);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const l = D[r * cols + c], g = 0.7 + 0.3 * Math.min(5, l) / 5, sz = cell * 0.88 * g, px = c * cell + (cell - sz) / 2, py = r * cell + (cell - sz) / 2;
+      x.fillStyle = mix(l);
+      x.beginPath();
+      x.roundRect(px, py, sz, sz, sz * 0.2);
+      x.fill();
+    }
+  }, loop2 = function(n) {
+    const dt = Math.min(0.05, (n - last) / 1e3);
+    last = n;
+    step2(dt);
+    draw2();
+    requestAnimationFrame(loop2);
+  }, logEv2 = function(a, i, p) {
+    evCount++;
+    $("#evn").textContent = evCount;
+    const sim = p ? p.simulado : i >= SIM;
+    const d = p && p.detalle || {};
+    const extra = d.kg_real != null ? ` · ${String(d.kg_real).replace(".", ",")} kg` : d.lote ? ` · ${d.lote}` : "";
+    const el = document.createElement("div");
+    el.className = "ev";
+    el.innerHTML = `<time>${hms(p && p.cuando)}</time><b>${esc(a.code)}</b><span>${TIPO[i]} · ${esc(ACT[p && p.actor] || "")}${esc(extra)}</span><i class="${sim ? "s" : "r"}">${sim ? "simulado" : "real"}</i>`;
+    const log = $("#log");
+    const e = log.querySelector(".empty");
+    if (e) e.remove();
+    log.prepend(el);
+    while (log.children.length > 40) log.lastChild.remove();
+  }, renderFeed2 = function(fresh = /* @__PURE__ */ new Set()) {
+    $("#cnt").textContent = feed.length;
+    if (!feed.length) return;
+    $("#feed").innerHTML = feed.slice(0, 12).map((x) => {
+      const a = agents.get(x.codigo), n = a ? a.shown : x.pasos || 0;
+      return `<button type="button" class="fi${selected === x.codigo ? " on" : ""}${fresh.has(x.codigo) ? " new" : ""}" data-c="${esc(x.codigo)}"><span class="who">${avatar(x.persona)}<span class="mono">${esc(x.codigo)}</span></span><span class="what">${esc((x.items || []).map((i) => `${i.cantidad} × ${i.categoria}`).join(" · "))}</span><span class="where">Persona ${esc(x.persona)} · ${esc(x.lugar || "")} · ${esc(ago(x.creado_en))}</span>${prog(n)}</button>`;
+    }).join("");
+  }, ficha2 = function() {
+    const a = agents.get(selected), t = a ? a.trace : fichaTrace;
+    if (!t || t.codigo !== selected) return;
+    const done = a ? a.shown : t.pasos.filter((p) => p.hecho).length, P = t.pasos, Dt = (i) => i < done && P[i] ? P[i].detalle || {} : {};
+    const f = (lab, val, i) => {
+      const on = i < done && val;
+      return `<div class="${on ? "" : "off"}"><small>${lab}</small><b>${on ? esc(val) : "—"}</b>${on && i >= SIM ? "<em>simulado</em>" : ""}</div>`;
+    };
+    $("#ficha").innerHTML = `<div class="fi-h"><p class="k" style="margin:0">Registro del operador · proyección</p><span class="chip ${done > SIM ? "cs" : "cr"} mono">${esc(t.codigo)}</span></div>
+ <table class="ft"><thead><tr><th>Categoría</th><th class="r">Cant.</th><th class="r">Kg est.</th><th>Destino</th></tr></thead><tbody>${(t.items || []).map((x) => `<tr><td><span class="ci"><span class="ms">${CICON[x.categoria] || "devices"}</span></span>${esc(x.categoria)}</td><td class="r">${esc(x.cantidad)}</td><td class="r">${esc(kg(x.kg))}</td><td style="font-size:13px;color:var(--mut)">${esc(x.destino || "")}</td></tr>`).join("")}</tbody></table>
+ <div class="fg">${f("Punto", Dt(1).punto, 1)}${f("Retirado por", "Conductor del operador", 2)}${f("Kg en báscula", Dt(3).kg_real != null ? kg(Dt(3).kg_real) : "", 3)}${f("Lote", Dt(4).lote, 4)}${f("Valorizador", Dt(5).valorizador, 5)}${f("Reporte REP", Dt(6).periodo ? "Periodo " + Dt(6).periodo : "", 6)}</div>`;
+  };
+  var layout = layout2, orbit = orbit2, addAgent = addAgent2, startMove = startMove2, arrive = arrive2, tick = tick2, step = step2, draw = draw2, loop = loop2, logEv = logEv2, renderFeed = renderFeed2, ficha = ficha2;
+  const URL_ = "https://iuywmhzzqmbwpynvtmha.supabase.co", KEY = "sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL";
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v != null ? v : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const rpc = async (fn, a = {}) => {
+    const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(a) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.message || r.status);
+    return j;
+  };
+  const hms = (t) => new Date(t || Date.now()).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const ago = (t) => {
+    const s = Math.max(0, (Date.now() - new Date(t)) / 1e3);
+    return s < 60 ? `hace ${Math.round(s)} s` : s < 3600 ? `hace ${Math.round(s / 60)} min` : new Date(t).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NAMES = ["Declarado", "Entregado en el punto", "Retirado", "Recibido y pesado", "En lote", "Valorizador", "Reporte REP"];
+  const TIPO = ["declarado", "entregado_en_punto", "retirado", "recibido", "en_lote", "entregado_valorizador", "reportado"];
+  const ACT = { ciudadano: "ciudadano", conductor: "conductor", gestion: "gestión", valorizador: "valorizador", sistema: "sistema" };
+  const ICONS = ["smartphone", "location_on", "local_shipping", "scale", "inventory_2", "factory", "fact_check"];
+  const SIM = 2;
+  const MOVE = 2.6, WAIT = 2400;
+  const WINDOW = 2 * 36e5;
+  const C = ["#161e1c", "#093029", "#004D40", "#0c8b6f", "#19B99A", "#1DE9B6"], AQ = "#A6F8F2";
+  const hex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)), PAL = [...C, AQ].map(hex), CC = {};
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const mix = (l) => {
+    l = cl(l, 0, 6);
+    const lo = Math.min(5, Math.floor(l)), t = Math.round((l - lo) * 12) / 12, k = lo * 13 + t * 12;
+    if (CC[k]) return CC[k];
+    const a = PAL[lo], b = PAL[lo + 1];
+    return CC[k] = `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+  };
+  const cv = $("#cv"), stage = $("#stage");
+  let W = 0, H = 0, cols = 64, rows = 25, cell = 10, D = new Float32Array(0), stations = [], T = 0, PTH = new Int8Array(0), PIX = new Int16Array(0), BOX = new Uint8Array(0);
+  const agents = /* @__PURE__ */ new Map();
+  let selected = null, evCount = 0;
+  const hash = (s) => {
+    let h = 0;
+    for (const c of s) h = h * 31 + c.charCodeAt(0) | 0;
+    return Math.abs(h);
+  };
+  async function simulate(a) {
+    a.busy = true;
+    try {
+      const r = await rpc("demo_avanzar", { p_codigo: a.code });
+      const t = r && r.pasos ? r : r && r.traza || await rpc("trazar", { p_codigo: a.code });
+      a.trace = t;
+      a.n = t.pasos.filter((p) => p.hecho).length;
+      if (a.n >= 4) rep();
+    } catch (e) {
+      a.next = performance.now() + 5e3;
+    }
+    a.busy = false;
+    a.next = Math.max(a.next, performance.now() + WAIT);
+  }
+  const ez = (a) => a < 0.5 ? 4 * a * a * a : 1 - Math.pow(-2 * a + 2, 3) / 2;
+  let last = performance.now();
+  new ResizeObserver(() => {
+    if (Math.abs(stage.clientWidth - W) > 1 || Math.abs(stage.clientHeight - H) > 1) layout2();
+  }).observe(stage);
+  layout2();
+  requestAnimationFrame(loop2);
+  let feed = [], seen = null;
+  const avatar = (p) => {
+    const v = parseInt(p || "0", 16) || 0, lv = [3, 4, 5][v % 3];
+    let h = "";
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const b = v >> r * 2 + Math.min(c, 2 - c) & 1;
+      h += `<i style="${b ? `background:${C[lv]}` : ""}"></i>`;
+    }
+    return `<span class="av" aria-hidden="true">${h}</span>`;
+  };
+  const prog = (n) => `<span class="pr" aria-label="${n} de 7 pasos">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? i < SIM ? "r" : "s" : ""}"></i>`).join("")}</span>`;
+  $("#feed").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-c]");
+    if (!b) return;
+    selected = b.dataset.c;
+    renderFeed2();
+    if (!agents.has(selected)) {
+      try {
+        fichaTrace = await rpc("trazar", { p_codigo: selected });
+      } catch {
+      }
+    }
+    ficha2();
+  });
+  const CICON = { "Celulares": "smartphone", "Baterías": "battery_full", "Notebooks": "laptop_mac", "Cables": "electrical_services", "Televisores o monitores": "tv", "Computadores de escritorio": "desktop_windows", "Electrodomésticos pequeños": "blender", "Electrodomésticos grandes": "kitchen" };
+  const kg = (v) => v == null ? "" : String(Math.round(v * 100) / 100).replace(".", ",") + " kg";
+  let fichaTrace = null;
+  async function rep() {
+    try {
+      const r = await rpc("reporte");
+      $("#rep").className = r.length ? "" : "empty";
+      $("#rep").innerHTML = r.length ? `<table><thead><tr><th>Mes</th><th>Categoría</th><th class="r">Kg</th><th class="r">Lotes</th></tr></thead><tbody>${r.map((x) => `<tr><td>${esc(x.periodo)}</td><td>${esc(x.categoria)}</td><td class="r">${esc(String(x.kg_reales).replace(".", ","))}</td><td class="r">${esc(x.lotes)}</td></tr>`).join("")}</tbody></table><p class="empty" style="font-size:13px;margin:8px 0 0">Todo lo de esta tabla viene de pasos simulados.</p>` : "Aún no hay kilos recibidos.";
+    } catch (e) {
+      $("#rep").textContent = e.message;
+    }
+  }
+  async function poll() {
+    try {
+      const l = await rpc("ultimas_declaraciones");
+      feed = l;
+      const fresh = /* @__PURE__ */ new Set();
+      if (seen) {
+        for (const x of l) if (!seen.has(x.codigo)) fresh.add(x.codigo);
+      }
+      const first = !seen;
+      seen = new Set(l.map((x) => x.codigo));
+      for (const x of [...l].reverse()) {
+        const recent = Date.now() - new Date(x.creado_en) < WINDOW;
+        if (fresh.has(x.codigo) || first && recent && (x.pasos || 0) < 7) addAgent2(x);
+      }
+      if (fresh.size) {
+        selected = [...fresh][0];
+        fichaTrace = null;
+      }
+      renderFeed2(fresh);
+      ficha2();
+    } catch {
+    }
+  }
+  setInterval(() => {
+    if (selected && agents.has(selected)) ficha2();
+  }, 1e3);
+  try {
+    const q = qrcode(0, "M");
+    q.addData(location.origin + "/?jurado");
+    q.make();
+    $("#qrImg").innerHTML = q.createSvgTag({ cellSize: 8, margin: 1, scalable: true });
+  } catch {
+    $("#qrImg").textContent = location.origin + "/?jurado";
+  }
+  rep();
+  poll();
+  setInterval(poll, 2e3);
+  setInterval(() => renderFeed2(), 15e3);
+}</script>
 </body>
 </html>

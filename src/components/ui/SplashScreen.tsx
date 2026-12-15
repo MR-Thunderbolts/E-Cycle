@@ -12,7 +12,7 @@ export interface SplashScreenProps {
 }
 
 /** Splash: the stacked logo builds itself (icon, then «e-cycle» and the tagline coming out downward). */
-export const SplashScreen: React.FC<SplashScreenProps> = ({ tagline = 'Recicla. Gana. Repite.', onDone }) => {
+export const SplashScreen: React.FC<SplashScreenProps> = ({ tagline = 'Sácalo del cajón. Dale un camino.', onDone }) => {
     // Read once: re-renders after the loader is gone must not restart the pulse.
     const [glowDelay] = useState(() => Math.round((bootLoader()?.elapsed() ?? 0) % 2000));
     return (
