@@ -102,6 +102,14 @@
       pointer-events: none;
     }
 
+    #boot canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
     #boot svg {
       position: absolute;
       width: 140px;
@@ -159,9 +167,69 @@
   <div id="root"></div>
   <!-- Until the app is ready; the splash hands off from here (src/components/ui/Brand/AnimatedLogo.tsx). -->
   <div id="boot" role="status" aria-label="Cargando E-Cycle">
+    <canvas aria-hidden="true"></canvas>
     <div class="glow"></div>
     <svg viewBox="-15.25 -15.5 80 80" aria-hidden="true"></svg>
   </div>
+  <script>
+    // Liquid Pixel grid behind the spiral (reposo), the same maths and clock as src/components/ui/LiquidPixel/engine.ts,
+    // so the splash's grid carries on from this one. Kept in ES5: it runs before the bundle.
+    (function () {
+      var cv = document.querySelector('#boot canvas');
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext('2d'), T0 = window.__ecLP0 = performance.now();
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var CS = 18, EW = 0.45, C = 0, R = 0, lv = [], pal = [], raf = 0, last = T0;
+      function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+      function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+      function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+      function sm(a, b, x) { var t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+      function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+      function size() {
+        var d = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+        cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+        C = Math.ceil(w / CS); R = Math.ceil(h / CS); lv = []; for (var i = 0; i < C * R; i++) lv.push(0);
+        var dark = document.documentElement.classList.contains('dark'), bg = dark ? [18, 18, 18] : [255, 255, 255];
+        pal = [bg, mix(bg, hex('#19B99A'), dark ? 0.1 : 0.09)].concat((dark ? ['#004D40', '#0c8b6f', '#19B99A', '#1DE9B6'] : ['#BDEBDF', '#7FD9C2', '#19B99A', '#0c8b6f']).map(hex));
+      }
+      function col(v) {
+        var x = cl(v) * (pal.length - 1), i = Math.min(pal.length - 2, Math.floor(x)), c = mix(pal[i], pal[i + 1], x - i);
+        return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')';
+      }
+      function field(u, v, t, asp) {
+        var l = 0, i;
+        for (i = 0; i < 8; i++) {
+          var big = i < 3, sp = big ? 0.05 : 0.11, rad = big ? 0.22 : 0.09;
+          var bx = 0.5 + 0.42 * Math.sin(t * sp * (1 + rnd(i) * 0.6) + i * 2.1), by = 0.5 + 0.42 * Math.cos(t * sp * (0.8 + rnd(i + 9) * 0.6) + i * 1.3);
+          var d2 = Math.pow((u - bx) * asp, 2) + Math.pow(v - by, 2);
+          l = Math.max(l, (big ? 0.62 : 0.8) * Math.exp(-d2 / (rad * rad)));
+        }
+        var n = Math.floor(t / 5), ph = t / 5 - n, dd = Math.sqrt(Math.pow((u - 0.2 - 0.6 * rnd(n * 3)) * asp, 2) + Math.pow(v - 0.2 - 0.6 * rnd(n * 3 + 1), 2));
+        return Math.max(l, (1 - ph) * Math.exp(-Math.pow((dd - ph * 0.5) / 0.04, 2)) * 0.9);
+      }
+      function frame(now) {
+        var t = reduce ? 6 : (now - T0) / 1000, k = reduce ? 1 : 1 - Math.exp(-Math.min(0.1, (now - last) / 1000) / 0.35);
+        last = now;
+        ctx.clearRect(0, 0, C * CS, R * CS);
+        for (var r = 0; r < R; r++) for (var q = 0; q < C; q++) {
+          var i = r * C + q, u = (q + 0.5) / C, vv = (r + 0.5) / R;
+          lv[i] += (field(q / C, r / R, t, C / R) - lv[i]) * k;
+          var f = sm(0.1, 0.42, Math.sqrt(Math.pow((u - 0.5) * 1.1, 2) + Math.pow((vv - 0.5) * 0.8, 2)));
+          var e = EW * (0.5 + 0.5 * Math.sin(q * 0.42 + r * 0.27 - t * 1.1 + Math.sin(t * 0.23 + r * 0.15) * 1.6));
+          var l = lv[i] * f, s = CS * 0.9 * Math.min(1, 0.4 + 0.22 * e + 0.38 * Math.min(1, l * 1.25));
+          var x = q * CS + (CS - s) / 2, y = r * CS + (CS - s) / 2, rd = s * 0.22;
+          ctx.fillStyle = col(Math.max(l, e * 0.55 * f));
+          ctx.beginPath(); ctx.moveTo(x + rd, y); ctx.arcTo(x + s, y, x + s, y + s, rd); ctx.arcTo(x + s, y + s, x, y + s, rd);
+          ctx.arcTo(x, y + s, x, y, rd); ctx.arcTo(x, y, x + s, y, rd); ctx.fill();
+        }
+        if (!reduce) raf = requestAnimationFrame(frame);
+      }
+      size();
+      addEventListener('resize', size);
+      frame(T0);
+      window.__ecBootGrid = { stop: function () { cancelAnimationFrame(raf); removeEventListener('resize', size); } };
+    })();
+  </script>
   <script>
     // Loading spiral («Vuelta cerrada»), drawn with the same maths as the splash (AnimatedLogo.tsx): each pixel on
     // its own orbit around the C, counter-clockwise, easing in and out of every turn, the radius breathing, moving
@@ -218,7 +286,7 @@
         },
         /** ms since the loader started; the splash glow continues the same pulse from here. */
         elapsed: function () { return performance.now() - t0; },
-        stop: function () { cancelAnimationFrame(raf); }
+        stop: function () { cancelAnimationFrame(raf); if (window.__ecBootGrid) window.__ecBootGrid.stop(); }
       };
     })();
   </script>

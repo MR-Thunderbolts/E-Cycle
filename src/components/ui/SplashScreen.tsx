@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { DUR, EASE } from '@/constants/motion';
 import { AnimatedLogo } from './Brand';
 import { bootLoader } from './Brand/AnimatedLogo';
+import { LiquidPixel } from './LiquidPixel';
 
 export interface SplashScreenProps {
     tagline?: string;
@@ -22,6 +23,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ tagline = 'Recicla. 
             exit={{ opacity: 0 }}
             transition={{ duration: DUR.slow, ease: EASE.exit }}
         >
+            {/* The same living grid as the loader (shared clock), kept clear around the logo. */}
+            <LiquidPixel state="reposo" cell={18} energy={0.45} fade="center" />
             {/* Continues the loading spiral's glow pulse instead of restarting it. */}
             <div className="ec-splash__glow" style={{ animationDelay: `-${glowDelay}ms` }} />
             <div style={{ position: 'relative', zIndex: 10 }}>
