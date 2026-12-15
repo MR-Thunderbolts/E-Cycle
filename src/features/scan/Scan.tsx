@@ -16,6 +16,16 @@ const READ_MS = 1400;
 /** The container «checks» the delivery in these steps. */
 const VALIDATION_STEPS = ['Conectando con el contenedor', 'Pesando lo que depositaste', 'Validando tu entrega'];
 
+/** El id del punto limpio que nombra un QR (`…/?punto=<id>`), si existe en la lista. */
+const puntoDeQR = (raw?: string): string | null => {
+    try {
+        const id = new URL(raw ?? '', window.location.href).searchParams.get('punto');
+        return id && CLEAN_POINTS.some((p) => p.id === id) ? id : null;
+    } catch {
+        return null;
+    }
+};
+
 const corner = (pos: React.CSSProperties): React.CSSProperties => ({
     position: 'absolute',
     width: 40,
@@ -30,7 +40,8 @@ const corner = (pos: React.CSSProperties): React.CSSProperties => ({
 const Scan: React.FC = () => {
     const app = useCiudadano();
     // Demo de la defensa: desde el QR se elige el punto y se declara directo (ver utils/deepLink).
-    const jurado = modoJurado();
+    // «¿Problemas escaneando?» lleva al mismo selector de punto, para no depender de la cámara.
+    const [jurado, setJurado] = useState(modoJurado);
     const [pointId, setPointId] = useState<string | null>(puntoDesdeEnlace);
     const [stage, setStage] = useState<Stage>(() => (pointId ? 'declare' : jurado ? 'point' : 'camera'));
     const [torch, setTorch] = useState(false);
@@ -96,7 +107,16 @@ const Scan: React.FC = () => {
         const det = new Detector({ formats: ['qr_code'] });
         const t = setInterval(() => {
             const v = video.current;
-            if (v && v.readyState >= 2) det.detect(v).then((r) => r.length && setStage('scanning')).catch(() => {});
+            if (!v || v.readyState < 2) return;
+            det.detect(v)
+                .then((r) => {
+                    if (!r.length) return;
+                    // Si el QR trae `?punto=<id>` (el de la presentación), se usa ese punto.
+                    const id = puntoDeQR((r[0] as { rawValue?: string }).rawValue);
+                    if (id) setPointId(id);
+                    setStage('scanning');
+                })
+                .catch(() => {});
         }, 500);
         return () => clearInterval(t);
     }, [cam, stage]);
@@ -150,6 +170,19 @@ const Scan: React.FC = () => {
     if (stage === 'point') {
         body = (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {!modoJurado() && (
+                    <div style={{ display: 'flex', alignItems: 'center', minHeight: 44 }}>
+                        <IconButton
+                            icon="arrow_back"
+                            variant="ghost"
+                            ariaLabel="Volver a la cámara"
+                            onClick={() => {
+                                setJurado(false);
+                                setStage('camera');
+                            }}
+                        />
+                    </div>
+                )}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <h1 style={screen.h1}>¿En qué punto estás?</h1>
                     <p style={screen.p}>Elige el punto donde dejas tus aparatos. Cada punto recibe solo algunas categorías.</p>
@@ -275,6 +308,19 @@ const Scan: React.FC = () => {
                 </p>
                 <Button size="lg" fullWidth icon="qr_code_scanner" iconPosition="left" disabled={stage === 'scanning'} onClick={scan}>
                     Simular escaneo
+                </Button>
+                <Button
+                    variant="ghost"
+                    fullWidth
+                    icon="location_on"
+                    iconPosition="left"
+                    disabled={stage === 'scanning'}
+                    onClick={() => {
+                        setJurado(true);
+                        setStage('point');
+                    }}
+                >
+                    ¿Problemas escaneando? Elige el punto
                 </Button>
             </div>
         );
