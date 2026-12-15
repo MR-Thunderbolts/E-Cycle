@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Button, IconButton, Isotipo } from '@/components/ui';
+import { Button, IconButton, Isotipo, LiquidPixel } from '@/components/ui';
 import { DUR, EASE } from '@/constants/motion';
 
 const STEPS: [string, string][] = [
@@ -65,10 +65,14 @@ export const WelcomeCard: React.FC<WelcomeCardProps> = ({ onClose, onRegister, o
                     boxShadow: '0 25px 50px -12px rgba(0,0,0,.4)',
                 }}
             >
-                <div style={{ position: 'absolute', top: 12, right: 12 }}>
+                {/* Living grid behind the header, fading into the card. */}
+                <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 150, borderRadius: '32px 32px 0 0', overflow: 'hidden' }}>
+                    <LiquidPixel state="reposo" cell={14} energy={0.4} fade="top" />
+                </div>
+                <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}>
                     <IconButton icon="close" variant="ghost" ariaLabel="Cerrar" onClick={onClose} />
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8 }}>
+                <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 8 }}>
                     <Isotipo height={44} />
                     <h2 id="welcome-title" style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
                         Tus aparatos viejos valen

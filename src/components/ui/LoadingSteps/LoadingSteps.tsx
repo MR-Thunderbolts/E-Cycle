@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from '../Icon';
 import { LoadingRing } from '../LoadingRing';
+import { LiquidPixel } from '../LiquidPixel';
 import { screen } from '../screenStyles';
 
 export interface LoadingStepsProps {
@@ -13,11 +14,13 @@ export interface LoadingStepsProps {
     endMs?: number;
     /** Glyph drawn inside the big ring; leave out for a bare ring. */
     icon?: string;
+    /** Device drawn in Liquid Pixel that fills with light as the steps tick off (replaces ring and icon). */
+    glyph?: string;
     onDone: () => void;
 }
 
 /** Waiting screen: big ring, short explanation and a checklist that ticks off one step at a time. */
-export const LoadingSteps: React.FC<LoadingStepsProps> = ({ title, text, steps, stepMs = 1400, endMs = 500, icon, onDone }) => {
+export const LoadingSteps: React.FC<LoadingStepsProps> = ({ title, text, steps, stepMs = 1400, endMs = 500, icon, glyph, onDone }) => {
     const [done, setDone] = useState(0);
     const finish = useRef(onDone);
     finish.current = onDone;
@@ -30,14 +33,21 @@ export const LoadingSteps: React.FC<LoadingStepsProps> = ({ title, text, steps, 
 
     return (
         <div role="status" aria-live="polite" style={{ display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'center', textAlign: 'center', paddingTop: 48 }}>
-            <div style={{ position: 'relative', width: 112, height: 112, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <LoadingRing size={112} />
-                {icon && (
-                    <div style={{ ...screen.ico('var(--brand-fg)', 72), position: 'absolute' }}>
-                        <Icon name={icon} size={36} />
-                    </div>
-                )}
-            </div>
+            {glyph ? (
+                <div style={{ position: 'relative', width: 148, height: 148 }}>
+                    {/* Starts a little filled so the first step already shows movement. */}
+                    <LiquidPixel glyph={glyph} fill={Math.min(1, (done + 0.35) / steps.length)} energy={0.4} fade="edges" />
+                </div>
+            ) : (
+                <div style={{ position: 'relative', width: 112, height: 112, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <LoadingRing size={112} />
+                    {icon && (
+                        <div style={{ ...screen.ico('var(--brand-fg)', 72), position: 'absolute' }}>
+                            <Icon name={icon} size={36} />
+                        </div>
+                    )}
+                </div>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <h1 style={screen.h1}>{title}</h1>
                 <p style={{ ...screen.p, maxWidth: 300 }}>{text}</p>

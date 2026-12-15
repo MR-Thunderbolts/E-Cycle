@@ -25,6 +25,7 @@ export * from './SuccessIcon';
 export * from './SplashScreen';
 export * from './Brand';
 export * from './AccountNudge';
+export * from './LiquidPixel';
 
 // Navigation
 export * from './Tabs';

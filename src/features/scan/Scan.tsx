@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { MaterialCategory } from '@/types';
-import { Badge, Button, Counter, Enter, Icon, IconButton, LoadingSteps, SuccessIcon, screen } from '@/components/ui';
+import { Badge, Button, Counter, Enter, Icon, IconButton, LiquidPixel, LoadingSteps, SuccessIcon, screen } from '@/components/ui';
 import { CLEAN_POINTS, MATERIAL_CATEGORIES } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
 import { fmtNumber } from '@/utils/format';
@@ -248,8 +248,10 @@ const Scan: React.FC = () => {
                                 gap: 8,
                             }}
                         >
-                            <Icon name="qr_code_2" size={48} style={{ color: 'var(--ec-accent)' }} />
-                            <span style={{ fontSize: 14, fontWeight: 700 }}>Leyendo código…</span>
+                            {/* Points gathering into groups: the code is being read and sorted. */}
+                            <LiquidPixel state="clasificando" cell={14} energy={0.3} fade="edges" />
+                            <Icon name="qr_code_2" size={48} style={{ color: 'var(--ec-accent)', position: 'relative' }} />
+                            <span style={{ fontSize: 14, fontWeight: 700, position: 'relative' }}>Leyendo código…</span>
                         </Enter>
                     )}
                     {torchOk && (
@@ -332,7 +334,7 @@ const Scan: React.FC = () => {
     if (stage === 'validating') {
         body = (
             <LoadingSteps
-                icon="recycling"
+                glyph={top?.iconName ?? 'smartphone'}
                 title="Validando tu entrega"
                 text="El contenedor está verificando que dejaste lo que declaraste. Solo toma unos segundos."
                 steps={VALIDATION_STEPS}

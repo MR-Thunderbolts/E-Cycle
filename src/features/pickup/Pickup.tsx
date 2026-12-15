@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, Chip, Counter, Enter, Icon, IconButton, Input, LoadingSteps, ProgressBar, screen } from '@/components/ui';
+import { Button, Chip, Counter, Enter, Icon, IconButton, Input, LiquidPixel, LoadingSteps, ProgressBar, screen } from '@/components/ui';
 import { solicitarRetiro, cargaSector } from '@/lib/backend';
 import { COMUNAS, FREE_PICKUP_KG, PICKUP_ITEMS, PICKUP_POINTS_PER_KG, SECTOR } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
@@ -356,14 +356,21 @@ const Pickup: React.FC = () => {
         body = (
             <>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12, paddingTop: 12 }}>
-                    <div
-                        style={{
-                            ...screen.ico('var(--ec-success)', 72),
-                            background: 'color-mix(in oklch, var(--ec-success) 18%, transparent)',
-                            animation: 'ec-pop 450ms var(--ease-enter) both',
-                        }}
-                    >
-                        <Icon name="check" size={40} />
+                    {/* El camión de tu sector, lleno hasta la carga que lleva hoy. */}
+                    <div style={{ position: 'relative', width: 172, height: 132 }} role="img" aria-label={`Camión de tu sector al ${fill}% de su carga`}>
+                        <LiquidPixel glyph="local_shipping" fill={fill / 100} energy={0.4} fade="edges" />
+                        <div
+                            style={{
+                                ...screen.ico('var(--ec-success)', 36),
+                                position: 'absolute',
+                                right: 6,
+                                top: 4,
+                                background: 'var(--surface-card)',
+                                animation: 'ec-pop 450ms var(--ease-enter) both',
+                            }}
+                        >
+                            <Icon name="check_circle" filled size={28} />
+                        </div>
                     </div>
                     <h1 style={screen.h1}>¡Solicitud recibida!</h1>
                     <p style={screen.p}>Cuando tu sector complete la carga del camión, te avisamos por SMS con 24 horas de anticipación.</p>
@@ -417,6 +424,7 @@ const Pickup: React.FC = () => {
                 <Enter key={scheduling ? 'scheduling' : step} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                     {scheduling ? (
                         <LoadingSteps
+                            glyph="local_shipping"
                             title="Agendando tu retiro"
                             text="Estamos reservando tu horario y calculando tus puntos. Solo toma unos segundos."
                             steps={SCHEDULING_STEPS}

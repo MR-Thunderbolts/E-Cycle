@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Reward } from '@/types';
-import { BottomSheet, Button, Enter, Icon, ProgressBar, Tabs, screen } from '@/components/ui';
+import { BottomSheet, Button, Enter, Icon, LiquidPixel, ProgressBar, Tabs, screen } from '@/components/ui';
 import { REWARDS } from '@/constants/ciudadano';
 import { useCiudadano } from '@/hooks';
 import { fmtNumber } from '@/utils/format';
@@ -140,7 +140,12 @@ const Hub: React.FC = () => {
                                     </div>
                                 ))}
                                 {!app.history.length && (
-                                    <p style={screen.p}>Aún no tienes movimientos. Escanea en un punto limpio o pide un retiro para sumar puntos.</p>
+                                    <>
+                                        <div aria-hidden="true" style={{ position: 'relative', height: 120, borderRadius: 20, overflow: 'hidden' }}>
+                                            <LiquidPixel state="reposo" cell={14} energy={0.35} dim={0.8} fade="edges" />
+                                        </div>
+                                        <p style={screen.p}>Aún no tienes movimientos. Escanea en un punto limpio o pide un retiro para sumar puntos.</p>
+                                    </>
                                 )}
                             </>
                         )}
