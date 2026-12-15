@@ -31,15 +31,15 @@ button:active{transform:scale(.97)}
 button.gh{background:transparent;color:var(--ink);border:1px solid var(--ln)}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-h1{font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h1{font-size:40px;font-size:clamp(28px,4.2vw,48px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 .lead{color:var(--mut);max-width:64ch;margin:10px 0 0}
 .top{padding:20px max(4vw,16px) 0}
 .wrap{display:flex;flex-direction:column}
 /* Escenario Liquid Pixel */
 .show{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;padding:0 max(4vw,16px) 0 0}
-body.vivo .show{grid-template-columns:minmax(0,1fr) 250px;align-items:center}
+body.vivo .show{grid-template-columns:minmax(0,1fr);align-items:center}
 .stage{position:relative;margin:14px 0 0;height:420px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage canvas{position:absolute;top:0;left:0;inset:0;width:100%;height:100%;display:block}
 .lab{position:absolute;transform:translate(-50%,0);text-align:center;width:max(104px,11vw);pointer-events:none;transition:opacity .4s}
 .lab b{display:block;font-size:14px;line-height:1.2;transition:color .4s}
 .lab small{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;transition:background .4s,color .4s}
@@ -63,7 +63,7 @@ body.vivo .show{grid-template-columns:minmax(0,1fr) 250px;align-items:center}
 .key em i{width:6px;height:6px;border-radius:1.5px;background:#19B99A}
 .key em.s i{background:#0c8b6f}.key em.s i:nth-child(2){background:transparent}.key em.p i{background:#004D40}
 .join{display:none;background:#F5F4EB;color:#121212;border-radius:22px;padding:16px;text-align:center;margin-top:14px}
-body.vivo .join{display:block}
+body.vivo .join{display:none}
 .join #qrImg{width:100%;aspect-ratio:1}.join svg{width:100%;height:100%;display:block}
 .join b{display:block;font-size:17px;line-height:1.25;margin-top:8px}.join span{font-size:13px;color:#4a514f}
 /* Panel */
@@ -93,7 +93,7 @@ body.vivo .panel{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1f
 .who{display:flex;align-items:center;gap:10px;font-weight:700}
 .av{display:inline-grid;grid-template-columns:repeat(3,7px);gap:2px;padding:5px;border-radius:9px;background:#0f1514;flex:none}
 .av i{width:7px;height:7px;border-radius:1.6px;background:#161e1c}
-.code{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:.02em;color:#fff;line-height:1;margin-top:6px}
+.code{font-size:40px;font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:.02em;color:#fff;line-height:1;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .cr{background:#0d3a31;color:var(--ac)}.cs{background:#3a3220;color:var(--sim)}
 .edu{margin-top:14px;padding:14px;border-radius:16px;background:var(--dp);color:#E9FFF9}
@@ -172,6 +172,9 @@ body.vivo .now{margin-top:10px;padding:12px}body.vivo .now b{font-size:16px}
 .ico.s{box-shadow:none;outline:2px dashed #0c8b6f;outline-offset:-2px}
 body.vivo .panel{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.15fr)}
 .fi .pr i{transition:background .6s}
+
+/* Chrome 69 (Samsung Flip 2) no soporta gap en flex: margen de respaldo, desactivado donde sí hay soporte */
+@supports not (aspect-ratio:1){.live>*+*,.key span>*+*,.pt .acc>*+*,.who>*+*,.chip>*+*{margin-left:8px}.key>*,.row>*{margin:0 12px 6px 0}header>*+*{margin-left:12px}.pt>*+*{margin-left:10px}}
 </style>
 </head>
 <body class="vivo">
