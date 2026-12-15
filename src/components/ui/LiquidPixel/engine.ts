@@ -242,5 +242,6 @@ export const LP_GLYPHS: Record<string, string[]> = {
     smartphone: ['.ooooooo.', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', 'ooooooooo', 'oooo.oooo', '.ooooooo.'],
     battery_full: ['...ooo...', '.ooooooo.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.oiiiiio.', '.ooooooo.'],
     laptop_mac: ['.ooooooooooooo.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.oiiiiiiiiiiio.', '.ooooooooooooo.', 'ooooooooooooooo', '.ooooooooooooo.'],
+    local_shipping: ['oooooooooo.....', 'oiiiiiiiio.....', 'oiiiiiiiioooo..', 'oiiiiiiiio...o.', 'oiiiiiiiio...oo', 'oiiiiiiiio....o', 'ooooooooooooooo', '.ooo......ooo..', '.ooo......ooo..'],
     electrical_services: ['..o...o..', '..o...o..', '..o...o..', 'ooooooooo', 'oiiiiiiio', 'oiiiiiiio', 'oiiiiiiio', '.oiiiiio.', '..oiiio..', '...oio...', '....o....', '....o....', '....o....'],
 };

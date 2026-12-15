@@ -6,7 +6,7 @@
   var LP = L.LP, cell = L.cell, col = L.col, hash = L.hash, inout = L.inout;
   var SB = 'https://iuywmhzzqmbwpynvtmha.supabase.co', KEY = 'sb_publishable_R6-qFNxQ7Z9IYV-EerIM0A_JcMgJ6CL';
   var qs = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { if (kv) { var p = kv.split('='); qs[decodeURIComponent(p[0])] = p.length > 1 ? decodeURIComponent(p[1]) : ''; } });
-  var VIEW = qs.p || 'menu', LOCAL = 'local' in qs || location.protocol === 'file:' || /claude|anthropic|usercontent/.test(location.hostname);
+  var VIEW = qs.p || window.EC_DEFAULT_VIEW || 'menu', LOCAL = 'local' in qs || location.protocol === 'file:' || /claude|anthropic|usercontent/.test(location.hostname);
   var RED = window.EC_RED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var WAVE_T = 1.7;
   function $(id) { return document.getElementById(id); }
